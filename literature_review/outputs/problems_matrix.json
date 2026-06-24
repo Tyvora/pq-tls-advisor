@@ -1,0 +1,539 @@
+{
+  "deployment_modes": [
+    {
+      "name": "Classical TLS 1.3",
+      "problems": [
+        {
+          "problem": "Middlebox Incompatibility",
+          "problem_category": "Compatibility",
+          "root_cause": "Legacy middleboxes (corporate proxies, AV products, DPI appliances) assume fixed TLS extension ordering, specific version values, and ChangeCipherSpec presence. TLS 1.3 changes (version 0x0304, restructured handshake) caused silent failures or connection drops in deployed equipment.",
+          "mitigations": [
+            {
+              "mitigation_name": "GREASE — Generate Random Extensions And Sustain Extensibility",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Detects ossified implementations early but does not prevent them. Reveals breakage before a rollout reaches all users. Does not protect against middleboxes that silently drop unknown values.",
+              "source": "RFC 8701"
+            },
+            {
+              "mitigation_name": "Middlebox Compatibility Mode (fake session_id + ChangeCipherSpec)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Disguises TLS 1.3 as a resumed TLS 1.2 session. Adds a few bytes per handshake. Widely supported. Does not address every middlebox failure mode.",
+              "source": "RFC 8446 Appendix D.4"
+            },
+            {
+              "mitigation_name": "Staged Rollout / Canary Deployment",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Limits blast radius of incompatibilities. Slows adoption and delays PQ migration. Requires telemetry infrastructure to detect failures.",
+              "source": "Cloudflare blog — Why TLS 1.3 isn't in browsers yet"
+            }
+          ]
+        },
+        {
+          "problem": "Large Certificate Chains",
+          "problem_category": "Certificate",
+          "root_cause": "X.509 certificate chains with root + intermediate + leaf can exceed 4–6 KB. On constrained links this dominates handshake bytes and may trigger TCP fragmentation or QUIC anti-amplification limits.",
+          "mitigations": [
+            {
+              "mitigation_name": "TLS Certificate Compression (zlib / brotli / zstd)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Reduces certificate bytes by 30–50% (brotli). Requires both endpoints to negotiate the extension. Adds compression/decompression CPU cost. Only works in TLS 1.3 where the Certificate message is encrypted.",
+              "source": "RFC 8879"
+            },
+            {
+              "mitigation_name": "TLS Cached Information Extension",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Eliminates redundant certificate transfer on repeat connections. Requires client to maintain a certificate cache. Cache invalidation on certificate renewal adds complexity.",
+              "source": "RFC 7924"
+            },
+            {
+              "mitigation_name": "Certificate Chain Minimization",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Reduces bytes with no protocol change. Requires server operator discipline. Some clients may fail if they cannot build the chain from local trust stores.",
+              "source": "Let's Encrypt / Cloudflare deployment guidance"
+            },
+            {
+              "mitigation_name": "OCSP Stapling",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Server pre-fetches and staples OCSP response, eliminating client round-trip. Adds bytes to the handshake. Server must refresh staple before expiry.",
+              "source": "RFC 6961"
+            }
+          ]
+        },
+        {
+          "problem": "ClientHello Size Sensitivity",
+          "problem_category": "Compatibility",
+          "root_cause": "Some server implementations or middleboxes fail when the ClientHello reaches specific byte boundaries (commonly around 256 or 512 bytes), a form of implementation bug that is difficult to predict.",
+          "mitigations": [
+            {
+              "mitigation_name": "ClientHello Padding Extension",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Intentionally pads ClientHello to avoid problematic size thresholds. Increases first-flight bytes for all connections, even those that would not fail.",
+              "source": "RFC 7685"
+            }
+          ]
+        },
+        {
+          "problem": "Full-Handshake Latency",
+          "problem_category": "Latency",
+          "root_cause": "TLS 1.3 requires 1 RTT before application data for new connections. On high-latency links (mobile WAN, satellite), this adds hundreds of milliseconds.",
+          "mitigations": [
+            {
+              "mitigation_name": "Session Resumption via PSK (Pre-Shared Key)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Reduces handshake to 1-RTT or 0-RTT on reconnection. Only helps returning connections. PSK must be securely stored.",
+              "source": "RFC 8446 §2.2"
+            },
+            {
+              "mitigation_name": "0-RTT Early Data",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Sends application data in the first flight with zero RTT overhead. Early data lacks forward secrecy and is vulnerable to replay attacks. Must only be used with idempotent requests (HTTP GET, not POST).",
+              "source": "RFC 8446 §2.3"
+            }
+          ]
+        },
+        {
+          "problem": "0-RTT Replay Attack Risk",
+          "problem_category": "Security",
+          "root_cause": "Early data keys derive solely from PSK without fresh key exchange, so an attacker can record and replay the early data flight.",
+          "mitigations": [
+            {
+              "mitigation_name": "Server-side anti-replay (single-use session tickets)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Prevents replay but requires server to maintain state (replay cache). Distributed deployments must share state across nodes, adding complexity.",
+              "source": "RFC 8446 §8"
+            },
+            {
+              "mitigation_name": "Application-layer idempotency enforcement",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Works regardless of TLS layer. Requires application design discipline. Not universally applicable (e.g., payment endpoints).",
+              "source": "Cloudflare / Akamai early data deployment guides"
+            }
+          ]
+        },
+        {
+          "problem": "QUIC Anti-Amplification Pressure",
+          "problem_category": "Network / QUIC",
+          "root_cause": "QUIC servers may send at most 3× the bytes received from the client before address validation completes (RFC 9000 §8.1). Certificate chain + handshake messages can exceed this budget and force a wait.",
+          "mitigations": [
+            {
+              "mitigation_name": "Certificate Compression + QUIC Address Validation Token",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Compression reduces cert bytes. Tokens from prior sessions allow server to skip anti-amplification limit on returning clients. First connection still limited.",
+              "source": "RFC 8879; RFC 9000 §8.1"
+            },
+            {
+              "mitigation_name": "QUIC Retry Mechanism",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Server sends a Retry packet to validate client address before proceeding. Adds one RTT to the first connection. Eliminates amplification concern at the cost of latency.",
+              "source": "RFC 9000 §8.1.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hybrid TLS 1.3",
+      "problems": [
+        {
+          "problem": "ClientHello Inflation and MTU Fragmentation",
+          "problem_category": "MTU / Fragmentation",
+          "root_cause": "Combining X25519 (32-byte pubkey) with ML-KEM-768 (1184-byte pubkey) adds ~1088 bytes to the ClientHello key_share extension. Cloudflare measured that hybrid handshakes add ~1088 bytes and 10–20 ms median latency. The total ClientHello may exceed typical MTU (1280–1500 bytes), causing TCP segmentation or DTLS fragmentation.",
+          "mitigations": [
+            {
+              "mitigation_name": "Use a single standardized hybrid named group (X25519MLKEM768)",
+              "mitigation_status": "IETF Draft",
+              "tradeoffs": "Reduces key_share to one group, keeping ClientHello as small as possible. Loses algorithm agility — if the server does not support this group, a HelloRetryRequest (HRR) is needed, adding 1 RTT.",
+              "source": "draft-ietf-tls-ecdhe-mlkem-05"
+            },
+            {
+              "mitigation_name": "Avoid multiple speculative key shares in ClientHello",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Minimizes ClientHello size. Requires a second round-trip if the server's preference differs. Must be balanced against HRR-avoidance goals.",
+              "source": "draft-ietf-uta-pqc-app-00; AWS PQ-TLS deployment notes"
+            },
+            {
+              "mitigation_name": "Path MTU Discovery and TCP MSS tuning",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Allows the OS to discover the actual path MTU and segment accordingly. Does not reduce handshake bytes; only affects how they are transmitted. PMTUD can be blocked by firewalls that drop ICMP.",
+              "source": "RFC 8899 (DPLPMTUD); Cloudflare network engineering posts"
+            },
+            {
+              "mitigation_name": "QUIC multi-packet Initial handling",
+              "mitigation_status": "RFC",
+              "tradeoffs": "QUIC supports multi-packet Initial flights natively (RFC 9000). Increases attack surface for amplification and requires all Initial packets to arrive before handshake can complete.",
+              "source": "RFC 9000 §12.2; RFC 9001"
+            }
+          ]
+        },
+        {
+          "problem": "Middlebox Rejection of Large Key Shares",
+          "problem_category": "Compatibility",
+          "root_cause": "DPI firewalls, load balancers with small buffer defaults, and IDS appliances may classify an unusually large key_share extension as malformed or suspicious and drop the connection silently.",
+          "mitigations": [
+            {
+              "mitigation_name": "GREASE for unknown extension values",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Trains servers and middleboxes to tolerate unknown values. Does not fix middleboxes that already reject large messages.",
+              "source": "RFC 8701"
+            },
+            {
+              "mitigation_name": "Staged Rollout with telemetry-based failure detection",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Limits user impact during rollout. Requires robust error telemetry. Slows adoption. Cloudflare used this approach when deploying hybrid X25519+Kyber.",
+              "source": "Cloudflare blog — State of the post-quantum Internet 2025"
+            },
+            {
+              "mitigation_name": "Controlled fallback policy (no silent downgrade to classical)",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Prevents silent stripping of PQ protection. May cause connection failure for users behind broken middleboxes. Trade-off between availability and security.",
+              "source": "draft-ietf-tls-hybrid-design-16; AWS s2n-tls documentation"
+            }
+          ]
+        },
+        {
+          "problem": "Increased Handshake Computation",
+          "problem_category": "Performance",
+          "root_cause": "ML-KEM adds key generation, encapsulation, and decapsulation operations on top of ECDHE. Although ML-KEM is fast (microseconds on modern hardware), this matters on constrained devices and high-throughput servers.",
+          "mitigations": [
+            {
+              "mitigation_name": "Optimized ML-KEM libraries (OpenSSL 3.5, AWS s2n-tls, OQS-Provider)",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "OpenSSL 3.5 (LTS, April 2025) includes ML-KEM natively — no external deps. OQS-Provider is for testing only, not production regulated environments. FIPS 203 validation still ongoing for some implementations.",
+              "source": "OpenSSL 3.5 release notes; AWS s2n-tls; OQS Project"
+            },
+            {
+              "mitigation_name": "CPU instruction set acceleration (AVX2, ARM NEON, SHA extensions)",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Provides order-of-magnitude speedup for lattice arithmetic. Requires architecture-specific code paths. Not available on all embedded hardware.",
+              "source": "NIST FIPS 203 implementation guidance; OQS benchmarks"
+            }
+          ]
+        },
+        {
+          "problem": "Packet Loss Sensitivity",
+          "problem_category": "Network",
+          "root_cause": "A larger handshake spans more TCP segments or QUIC packets. Any lost segment stalls the handshake until retransmission. Research shows ML-KEM-1024 experiences up to 75% performance degradation at 1% packet loss.",
+          "mitigations": [
+            {
+              "mitigation_name": "Session Resumption (PSK) to avoid full handshake on reconnect",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Only helps returning connections. First connection still fully exposed.",
+              "source": "RFC 8446; ScienceDirect: Comparative analysis of PQ QUIC and TLS (2025)"
+            },
+            {
+              "mitigation_name": "QUIC for improved loss recovery (no HoL blocking, stream multiplexing)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "QUIC shows 2 ms/ms latency slope vs TCP-TLS 4.5 ms/ms under high latency. QUIC deployment requires UDP to be unblocked, which some firewalls prevent. QUIC handshake also carries large PQ messages.",
+              "source": "RFC 9000; RFC 9001; ScienceDirect QUIC vs TLS PQ comparison (2025)"
+            },
+            {
+              "mitigation_name": "TLS Certificate Compression to reduce certificate flight size",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Reduces cert bytes but does not reduce key_share size. Helps most when certificate chain is the dominant cost.",
+              "source": "RFC 8879"
+            },
+            {
+              "mitigation_name": "Tuned TCP Initial Congestion Window (IW10, RFC 6928)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Allows server to send more data before waiting for ACK. Can increase congestion on already-loaded links. Requires server-side kernel tuning.",
+              "source": "RFC 6928"
+            }
+          ]
+        },
+        {
+          "problem": "QUIC Anti-Amplification Pressure",
+          "problem_category": "Network / QUIC",
+          "root_cause": "A hybrid ClientHello (~1.3 KB) allows the server to send only ~3.9 KB before address validation. The full server flight (certificate + hybrid ciphertext + CertificateVerify) can exceed this budget.",
+          "mitigations": [
+            {
+              "mitigation_name": "Certificate Compression + Address Validation Token",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Compression shrinks the certificate but not the KEM ciphertext. Address token bypasses anti-amplification for returning clients.",
+              "source": "RFC 8879; RFC 9000 §8.1"
+            },
+            {
+              "mitigation_name": "QUIC Retry Mechanism for first-connection address validation",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Adds 1 RTT to first connection. Eliminates amplification risk.",
+              "source": "RFC 9000 §8.1.2"
+            }
+          ]
+        },
+        {
+          "problem": "Security Composition Uncertainty",
+          "problem_category": "Security",
+          "root_cause": "Combining two independent key exchange secrets (ECDHE and ML-KEM) requires a correct combiner. An incorrect combiner could allow an attacker who breaks one component to recover the full session secret.",
+          "mitigations": [
+            {
+              "mitigation_name": "IETF Hybrid Key Exchange Construction (concatenation combiner)",
+              "mitigation_status": "IETF Draft",
+              "tradeoffs": "The concatenation-based combiner (ss = HKDF(ecdhe_ss || mlkem_ss)) is conservative and secure if either component is secure. Slightly larger key material derivation.",
+              "source": "draft-ietf-tls-hybrid-design-16"
+            },
+            {
+              "mitigation_name": "IANA-assigned named hybrid groups (X25519MLKEM768, SecP256r1MLKEM768)",
+              "mitigation_status": "IETF Draft",
+              "tradeoffs": "Standardized named groups prevent ad-hoc combinations. Limits flexibility — only pre-approved combinations are interoperable.",
+              "source": "draft-ietf-tls-ecdhe-mlkem-05"
+            }
+          ]
+        },
+        {
+          "problem": "PQ Certificate Authentication Inflation",
+          "problem_category": "Certificate",
+          "root_cause": "If ML-DSA is used for authentication, certificate sizes increase dramatically: ML-DSA-65 signature ~3309 bytes vs ECDSA P-256 ~72 bytes. Total server-to-client flight with PQ certs reaches ~17 KB vs ~5 KB classical. Cloudflare found that crossing 10 KB triggered 60%+ handshake slowdown.",
+          "mitigations": [
+            {
+              "mitigation_name": "TLS Certificate Compression (brotli achieves 30–50% reduction)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Helps but cannot compress a 17 KB flight to fit in a 3.9 KB QUIC budget.",
+              "source": "RFC 8879; Cloudflare PQ signatures analysis 2024"
+            },
+            {
+              "mitigation_name": "Maintain classical ECDSA certificates during hybrid transition",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Avoids certificate inflation while PQ auth ecosystem matures. Does not protect against harvest-now/decrypt-later for authentication. Accepted by NIST guidance as a pragmatic transition approach.",
+              "source": "NIST IR 8547; Cloudflare PQ blog 2025"
+            },
+            {
+              "mitigation_name": "Merkle Tree Certificates (Let's Encrypt proposal)",
+              "mitigation_status": "Research / Draft",
+              "tradeoffs": "Reduces per-connection cert bytes by sharing proof data across many certificates. Let's Encrypt targets staging by late 2026 and production by 2027. Requires changes to CA, browser, and server software.",
+              "source": "TechTimes / Let's Encrypt Merkle Tree Cert announcement 2026; arXiv 2604.04191"
+            }
+          ]
+        },
+        {
+          "problem": "High-RTT and Mobile Network Latency",
+          "problem_category": "Latency",
+          "root_cause": "On mobile or satellite links, larger handshake bytes directly translate to more RTTs. Cloudflare data: +9 KB causes ~15% slowdown; crossing 10 KB triggers an extra RTT causing >60% handshake slowdown.",
+          "mitigations": [
+            {
+              "mitigation_name": "Session Resumption + PSK to amortize handshake cost",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Helps repeat connections only. First connection still suffers full cost.",
+              "source": "RFC 8446; Cloudflare PQ 2025 report; arXiv 2604.24869"
+            },
+            {
+              "mitigation_name": "CDN / Edge Termination close to the client",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Reduces effective RTT by terminating TLS at a nearby PoP. Moves the trust boundary; the CDN sees plaintext. Does not help direct connections.",
+              "source": "Cloudflare / AWS CloudFront deployment architecture"
+            },
+            {
+              "mitigation_name": "QUIC transport for lower latency slope under high RTT",
+              "mitigation_status": "RFC",
+              "tradeoffs": "QUIC provides better latency scaling. Requires UDP to be unblocked. QUIC's 0-RTT amplifies first-connection handshake cost if large.",
+              "source": "ScienceDirect: Comparative analysis PQ QUIC vs TLS (2025); RFC 9001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PQ-Only TLS 1.3",
+      "problems": [
+        {
+          "problem": "Compatibility Failure with Legacy Infrastructure",
+          "problem_category": "Compatibility",
+          "root_cause": "Most deployed TLS stacks (OpenSSL < 3.5, BoringSSL without PQ patch, Windows SChannel, Java JSSE) only recognize classical named groups. PQ-only named groups from draft-ietf-tls-mlkem are not yet widely supported. CRYSTALS-Kyber (pre-NIST) will be removed from AWS endpoints in 2026.",
+          "mitigations": [
+            {
+              "mitigation_name": "Restrict PQ-only to internal / controlled environments",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Safe for lab, internal microservices, or AWS-to-AWS traffic. Not viable for public Internet without client-side ML-KEM support.",
+              "source": "AWS PQ-TLS blog; systemshardening.com deployment guide; s2n-tls docs"
+            },
+            {
+              "mitigation_name": "OpenSSL 3.5 + draft-ietf-tls-mlkem as production-ready baseline",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "OpenSSL 3.5 (LTS, April 2025) ships ML-KEM natively. NGINX and HAProxy built against it gain PQ TLS without patches. Adoption depends on OS upgrade cycle.",
+              "source": "OpenSSL 3.5 release; cryptomathic.com RHEL 9.6 lab guide"
+            },
+            {
+              "mitigation_name": "Hybrid fallback server policy (advertise both classical and PQ groups)",
+              "mitigation_status": "IETF Draft",
+              "tradeoffs": "Ensures connectivity for classical clients while offering PQ to capable ones. Effectively transitions to hybrid mode, not true PQ-only.",
+              "source": "draft-ietf-tls-hybrid-design-16"
+            }
+          ]
+        },
+        {
+          "problem": "No Classical Security Hedge",
+          "problem_category": "Security",
+          "root_cause": "PQ-only relies entirely on ML-KEM. If a flaw is discovered in ML-KEM (implementation or mathematical), no ECDHE backup protects past sessions or live connections.",
+          "mitigations": [
+            {
+              "mitigation_name": "Use hybrid mode during the transition period",
+              "mitigation_status": "IETF Draft",
+              "tradeoffs": "Restores classical hedge at the cost of larger handshake. Recommended by NIST IR 8547 for the transition period until PQC ecosystem matures.",
+              "source": "NIST IR 8547; draft-ietf-tls-hybrid-design-16"
+            },
+            {
+              "mitigation_name": "NIST ACVP (Automated Cryptographic Validation Protocol) testing",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Validates implementation correctness against NIST test vectors. Does not protect against side-channel attacks or future algorithmic breaks.",
+              "source": "NIST FIPS 203; ACVP test suite"
+            }
+          ]
+        },
+        {
+          "problem": "KEM vs NIKE Protocol Mismatch",
+          "problem_category": "Protocol",
+          "root_cause": "TLS 1.3 key_share was designed for NIKE (Non-Interactive Key Exchange) like DH: both parties derive the same secret independently. ML-KEM is a KEM: the server encapsulates to the client's public key and sends a ciphertext. The current draft-ietf-tls-mlkem maps this into the key_share mechanism, which works but is not a clean fit.",
+          "mitigations": [
+            {
+              "mitigation_name": "draft-ietf-tls-mlkem KEM integration profile",
+              "mitigation_status": "IETF Draft",
+              "tradeoffs": "Pragmatic approach using existing TLS 1.3 message structure. Supported in OpenSSL 3.5 and s2n-tls. Not as clean as a ground-up KEM protocol.",
+              "source": "draft-ietf-tls-mlkem-07"
+            },
+            {
+              "mitigation_name": "KEMTLS — TLS using KEM-based authentication (replaces signature auth)",
+              "mitigation_status": "Research Proposal",
+              "tradeoffs": "Eliminates PQ signature from handshake; uses KEM certificates instead. Reduces handshake size significantly. Requires new certificate infrastructure and is not yet standardized. CDN compatibility requires PDK variant.",
+              "source": "KEMTLS paper (Schwabe, Stebila, Wiggers 2020); arXiv 2603.11006"
+            }
+          ]
+        },
+        {
+          "problem": "PQ Certificate Authentication Bloat",
+          "problem_category": "Certificate",
+          "root_cause": "ML-DSA-65: 1952-byte public key, 3309-byte signature. SLH-DSA-128s: 32-byte key but 7856-byte signature. A 2-level chain (leaf + intermediate) with ML-DSA-65 can reach 14–17 KB for the full server Certificate + CertificateVerify flight.",
+          "mitigations": [
+            {
+              "mitigation_name": "TLS Certificate Compression (RFC 8879)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "30–50% reduction. Does not reduce below QUIC anti-amplification limit for long PQ chains. Requires both endpoints to support it.",
+              "source": "RFC 8879; arXiv 2604.06100 (ML-DSA/SLH-DSA in TLS 1.3)"
+            },
+            {
+              "mitigation_name": "TLS Cached Information Extension (RFC 7924)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Only helps repeat connections. Cache invalidation on cert renewal.",
+              "source": "RFC 7924"
+            },
+            {
+              "mitigation_name": "Merkle Tree Certificates (shared proof, reduced per-connection bytes)",
+              "mitigation_status": "Research / Draft",
+              "tradeoffs": "Architecturally elegant. Let's Encrypt targets 2026–2027. Breaks compatibility with current certificate validation logic.",
+              "source": "arXiv 2604.04191; TechTimes 2026"
+            },
+            {
+              "mitigation_name": "Short-lived certificates (no OCSP needed)",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Eliminates OCSP round-trip and revocation complexity. Requires frequent automated renewal (ACME/Let's Encrypt style). Higher CA load.",
+              "source": "Let's Encrypt / ACME RFC 8555; Cloudflare short-lived cert proposal"
+            }
+          ]
+        },
+        {
+          "problem": "Extreme QUIC Anti-Amplification Pressure",
+          "problem_category": "Network / QUIC",
+          "root_cause": "PQ-only ClientHello (~1.3 KB with ML-KEM-768 key share) allows server to send only ~3.9 KB. Full PQ server flight (PQ cert chain + KEM ciphertext + CertificateVerify) can reach 17 KB — far exceeding the 3x limit. Server must stall and wait for client ACK before completing handshake.",
+          "mitigations": [
+            {
+              "mitigation_name": "QUIC Retry + Address Validation Token for returning clients",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Retry adds 1 RTT to first connection. Token eliminates the problem for returning clients. Does not help first-time connections without padding.",
+              "source": "RFC 9000 §8.1; arXiv 2603.11006"
+            },
+            {
+              "mitigation_name": "Client sends padded QUIC Initial to increase server budget",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Larger client Initial allows server to send more before validation. Increases client bandwidth usage. Only works if the client is aware of the server's large response.",
+              "source": "RFC 9000 §14.1 (min datagram size); IETF discussion threads"
+            },
+            {
+              "mitigation_name": "Certificate Compression to reduce server response below 3x limit",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Compression alone is unlikely to bring a 17 KB PQ chain below 3.9 KB. Most effective when combined with chain minimization and short chains.",
+              "source": "RFC 8879"
+            }
+          ]
+        },
+        {
+          "problem": "High Packet Loss Degradation",
+          "problem_category": "Network",
+          "root_cause": "Research shows ML-KEM-1024 experiences up to 75% performance degradation at 1% packet loss. ML-DSA authentication is 31.2% slower at 1% loss and 43.1% slower at 2% loss. Larger PQ messages span more packets, increasing exposure to loss events.",
+          "mitigations": [
+            {
+              "mitigation_name": "QUIC transport (independent stream loss recovery, no HoL blocking)",
+              "mitigation_status": "RFC",
+              "tradeoffs": "QUIC handles loss per stream without blocking other streams. Still suffers when Initial/Handshake packets are lost. Requires UDP reachability.",
+              "source": "RFC 9000; ScienceDirect PQ QUIC vs TLS (2025); MDPI Cryptography 2025"
+            },
+            {
+              "mitigation_name": "Session Resumption + TLS Cached Certificates for repeat connections",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Eliminates large handshake on reconnect. First connection remains vulnerable.",
+              "source": "RFC 8446; RFC 7924"
+            },
+            {
+              "mitigation_name": "Edge / CDN termination to shorten the lossy path",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Reduces exposure to lossy WAN segments. Shifts trust to CDN operator. Back-haul from CDN edge to origin may still use classical TLS.",
+              "source": "Cloudflare SASE blog; AWS CloudFront PQ notes"
+            }
+          ]
+        },
+        {
+          "problem": "Satellite and High-Latency Link Degradation",
+          "problem_category": "Latency",
+          "root_cause": "GEO satellite links have RTT of 500–700 ms. A PQ handshake that triggers an extra RTT due to fragmentation adds 300–500 ms. A retransmission adds another 500+ ms. Normal PQ-only handshake on GEO satellite can take 2–3 seconds.",
+          "mitigations": [
+            {
+              "mitigation_name": "Session Resumption to eliminate full handshake on reconnect",
+              "mitigation_status": "RFC",
+              "tradeoffs": "Reduces satellite handshake from 2-3 s to sub-200 ms on reconnect.",
+              "source": "RFC 8446; NIST 5th PQC conference paper — impact of data-heavy PQ TLS (2024)"
+            },
+            {
+              "mitigation_name": "Satellite-local Edge Termination (TLS proxy at ground station)",
+              "mitigation_status": "Research / Industry Practice",
+              "tradeoffs": "Dramatically reduces effective RTT seen by TLS handshake. Ground station becomes a trust boundary. Not applicable for end-to-end encrypted satellite communication.",
+              "source": "NIST PQC satellite paper; arXiv 2510.19982 (QORE 5G/B5G)"
+            },
+            {
+              "mitigation_name": "Satellite-aware PQ-TLS deployment profile (research gap)",
+              "mitigation_status": "Research Proposal",
+              "tradeoffs": "Would define recommended group selection, compression, resumption, and MTU settings for satellite links. Does not yet exist as a standard.",
+              "source": "Identified as gap in literature; arXiv 2603.11006"
+            }
+          ]
+        },
+        {
+          "problem": "Operational and Ecosystem Immaturity",
+          "problem_category": "Operational",
+          "root_cause": "CA ecosystem cannot yet issue production PQ-only certificates. FIPS 203 validation is ongoing for many implementations. Monitoring, debugging, and compliance tooling for PQ-TLS are immature. Crystals-Kyber (pre-NIST) will be removed by AWS in 2026.",
+          "mitigations": [
+            {
+              "mitigation_name": "OpenSSL 3.5 LTS as production-ready PQ baseline",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "First upstream OpenSSL release with native ML-KEM (no external deps). FIPS 140-3 validation for the ML-KEM module still in progress. OS distribution adoption varies.",
+              "source": "OpenSSL 3.5 release notes (April 2025); cryptomathic.com"
+            },
+            {
+              "mitigation_name": "AWS s2n-tls with ML-KEM production support",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Used in production for AWS KMS, ACM, Secrets Manager. Provides reference implementation but is AWS-specific. Open source but primary maintainer is AWS.",
+              "source": "AWS security blog — ML-KEM PQ-TLS in AWS KMS/ACM (2024)"
+            },
+            {
+              "mitigation_name": "OQS-Provider + OpenSSL for testbed environments",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Excellent for research, benchmarking, and interop testing. Explicitly NOT for production use in regulated environments. Supports all NIST PQC algorithms including SLH-DSA and ML-DSA.",
+              "source": "Open Quantum Safe project (openquantumsafe.org)"
+            },
+            {
+              "mitigation_name": "Staged internal deployment before public rollout",
+              "mitigation_status": "Industry Practice",
+              "tradeoffs": "Limits failure blast radius. Delays full PQ protection. Allows tooling and monitoring to mature before broad exposure.",
+              "source": "Cloudflare PQ rollout blog; AWS PQ migration guidance"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
