@@ -1,0 +1,187 @@
+{
+  "experiment": "combined_worst_case",
+  "mitigation": "realistic_deployment",
+  "timestamp": "2026-06-24T15:43:51.282204",
+  "iterations": 12,
+  "network": {
+    "loss_profiles_pct": [
+      0,
+      1,
+      5
+    ],
+    "delay_ms": 20,
+    "method": "openssl s_time",
+    "s_time_runs": 12,
+    "s_time_window_s": 8
+  },
+  "docker_image": "pq-lab:latest (from openquantumsafe/oqs-ossl3)",
+  "summary": {
+    "classical": {
+      "label": "Classical (x25519 + RSA-2048)",
+      "group": "x25519",
+      "cert_type": "rsa",
+      "profiles": [
+        {
+          "loss_percent": 0,
+          "latency": {
+            "count": 12,
+            "avg": 47.021,
+            "median": 47.12,
+            "min": 46.392,
+            "max": 47.619,
+            "std_dev": 0.424,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        },
+        {
+          "loss_percent": 1,
+          "latency": {
+            "count": 12,
+            "avg": 64.561,
+            "median": 57.346,
+            "min": 53.892,
+            "max": 120.0,
+            "std_dev": 18.267,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        },
+        {
+          "loss_percent": 5,
+          "latency": {
+            "count": 12,
+            "avg": 109.899,
+            "median": 95.369,
+            "min": 75.188,
+            "max": 187.5,
+            "std_dev": 35.976,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        }
+      ]
+    },
+    "hybrid": {
+      "label": "Hybrid (X25519MLKEM768 + RSA-2048)",
+      "group": "X25519MLKEM768",
+      "cert_type": "rsa",
+      "profiles": [
+        {
+          "loss_percent": 0,
+          "latency": {
+            "count": 12,
+            "avg": 48.11,
+            "median": 48.128,
+            "min": 47.368,
+            "max": 48.913,
+            "std_dev": 0.432,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        },
+        {
+          "loss_percent": 1,
+          "latency": {
+            "count": 12,
+            "avg": 68.461,
+            "median": 65.956,
+            "min": 55.901,
+            "max": 97.826,
+            "std_dev": 11.906,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        },
+        {
+          "loss_percent": 5,
+          "latency": {
+            "count": 12,
+            "avg": 124.78,
+            "median": 118.441,
+            "min": 76.271,
+            "max": 191.489,
+            "std_dev": 34.47,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        }
+      ]
+    },
+    "pq_only": {
+      "label": "PQ-Only (MLKEM768 + ML-DSA-65)",
+      "group": "MLKEM768",
+      "cert_type": "mldsa65",
+      "profiles": [
+        {
+          "loss_percent": 0,
+          "latency": {
+            "count": 12,
+            "avg": 47.695,
+            "median": 47.62,
+            "min": 46.392,
+            "max": 48.913,
+            "std_dev": 0.82,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        },
+        {
+          "loss_percent": 1,
+          "latency": {
+            "count": 12,
+            "avg": 67.433,
+            "median": 67.197,
+            "min": 49.724,
+            "max": 81.967,
+            "std_dev": 9.216,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        },
+        {
+          "loss_percent": 5,
+          "latency": {
+            "count": 12,
+            "avg": 120.875,
+            "median": 103.503,
+            "min": 69.231,
+            "max": 272.727,
+            "std_dev": 53.267,
+            "failures": 0,
+            "total_runs": 12,
+            "failure_rate": 0.0
+          }
+        }
+      ]
+    },
+    "comparison_pq_vs_classical": [
+      {
+        "loss_percent": 0,
+        "classical_ms": 47.021,
+        "pq_only_ms": 47.695,
+        "pq_vs_classical_x": 1.01
+      },
+      {
+        "loss_percent": 1,
+        "classical_ms": 64.561,
+        "pq_only_ms": 67.433,
+        "pq_vs_classical_x": 1.04
+      },
+      {
+        "loss_percent": 5,
+        "classical_ms": 109.899,
+        "pq_only_ms": 120.875,
+        "pq_vs_classical_x": 1.1
+      }
+    ]
+  }
+}
