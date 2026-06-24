@@ -1,7 +1,7 @@
 {
   "experiment": "handshake_latency",
   "mitigation": "session_resumption",
-  "timestamp": "2026-06-24T04:45:31.420137",
+  "timestamp": "2026-06-24T15:27:17.444538",
   "iterations": 6,
   "network": {
     "rtt_profiles_ms": [
@@ -22,82 +22,82 @@
         "delay_ms": 0,
         "full_handshake": {
           "count": 6,
-          "avg": 2.186,
-          "median": 2.129,
-          "min": 2.03,
-          "max": 2.476,
-          "std_dev": 0.148,
+          "avg": 2.385,
+          "median": 2.354,
+          "min": 2.208,
+          "max": 2.629,
+          "std_dev": 0.156,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 1.984,
-          "median": 1.972,
-          "min": 1.907,
-          "max": 2.096,
-          "std_dev": 0.057,
+          "avg": 2.308,
+          "median": 2.287,
+          "min": 2.111,
+          "max": 2.512,
+          "std_dev": 0.138,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": 9.2
+        "improvement_pct": 3.2
       },
       {
         "delay_ms": 20,
         "full_handshake": {
           "count": 6,
-          "avg": 48.855,
-          "median": 48.194,
-          "min": 45.802,
-          "max": 54.545,
-          "std_dev": 2.714,
+          "avg": 48.136,
+          "median": 47.059,
+          "min": 46.512,
+          "max": 54.054,
+          "std_dev": 2.931,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 47.697,
-          "median": 47.809,
-          "min": 46.154,
+          "avg": 47.691,
+          "median": 47.622,
+          "min": 46.875,
           "max": 48.78,
-          "std_dev": 0.85,
+          "std_dev": 0.699,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": 2.4
+        "improvement_pct": 0.9
       },
       {
         "delay_ms": 100,
         "full_handshake": {
           "count": 6,
-          "avg": 211.823,
-          "median": 214.286,
+          "avg": 213.237,
+          "median": 210.591,
           "min": 206.897,
-          "max": 214.286,
-          "std_dev": 3.483,
+          "max": 222.222,
+          "std_dev": 7.525,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 220.899,
+          "avg": 221.001,
           "median": 222.222,
           "min": 214.286,
-          "max": 222.222,
-          "std_dev": 2.958,
+          "max": 230.769,
+          "std_dev": 6.166,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": -4.3
+        "improvement_pct": -3.6
       },
       {
         "delay_ms": 300,
@@ -107,7 +107,7 @@
           "median": 633.333,
           "min": 600.0,
           "max": 666.667,
-          "std_dev": 33.334,
+          "std_dev": 36.515,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
@@ -118,7 +118,7 @@
           "median": 600.0,
           "min": 600.0,
           "max": 666.667,
-          "std_dev": 31.427,
+          "std_dev": 34.427,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
@@ -132,55 +132,55 @@
         "delay_ms": 0,
         "full_handshake": {
           "count": 6,
-          "avg": 3.485,
-          "median": 3.333,
-          "min": 2.591,
-          "max": 4.601,
-          "std_dev": 0.785,
+          "avg": 3.004,
+          "median": 2.915,
+          "min": 2.574,
+          "max": 3.683,
+          "std_dev": 0.421,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 2.958,
-          "median": 2.823,
-          "min": 2.628,
-          "max": 3.48,
-          "std_dev": 0.328,
+          "avg": 3.579,
+          "median": 3.596,
+          "min": 2.904,
+          "max": 4.127,
+          "std_dev": 0.407,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": 15.1
+        "improvement_pct": -19.1
       },
       {
         "delay_ms": 20,
         "full_handshake": {
           "count": 6,
-          "avg": 47.06,
-          "median": 47.244,
-          "min": 46.512,
-          "max": 47.244,
-          "std_dev": 0.28,
+          "avg": 47.318,
+          "median": 47.247,
+          "min": 46.154,
+          "max": 48.387,
+          "std_dev": 0.83,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 48.658,
-          "median": 48.584,
-          "min": 48.0,
-          "max": 50.0,
-          "std_dev": 0.679,
+          "avg": 47.944,
+          "median": 48.003,
+          "min": 47.244,
+          "max": 48.78,
+          "std_dev": 0.66,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": -3.4
+        "improvement_pct": -1.3
       },
       {
         "delay_ms": 100,
@@ -190,18 +190,18 @@
           "median": 214.286,
           "min": 206.897,
           "max": 214.286,
-          "std_dev": 3.483,
+          "std_dev": 3.816,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 222.324,
+          "avg": 222.426,
           "median": 222.222,
           "min": 214.286,
           "max": 230.769,
-          "std_dev": 4.76,
+          "std_dev": 7.373,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
@@ -213,11 +213,11 @@
         "delay_ms": 300,
         "full_handshake": {
           "count": 6,
-          "avg": 622.222,
-          "median": 600.0,
+          "avg": 633.334,
+          "median": 633.333,
           "min": 600.0,
           "max": 666.667,
-          "std_dev": 31.427,
+          "std_dev": 36.515,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
@@ -228,13 +228,13 @@
           "median": 600.0,
           "min": 600.0,
           "max": 666.667,
-          "std_dev": 31.427,
+          "std_dev": 34.427,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": 0.0
+        "improvement_pct": 1.8
       }
     ],
     "pq_only": [
@@ -242,82 +242,82 @@
         "delay_ms": 0,
         "full_handshake": {
           "count": 6,
-          "avg": 2.696,
-          "median": 2.656,
-          "min": 2.405,
-          "max": 3.026,
-          "std_dev": 0.207,
+          "avg": 2.435,
+          "median": 2.446,
+          "min": 2.336,
+          "max": 2.546,
+          "std_dev": 0.072,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 2.572,
-          "median": 2.279,
-          "min": 1.989,
-          "max": 3.727,
-          "std_dev": 0.613,
+          "avg": 2.341,
+          "median": 2.292,
+          "min": 2.226,
+          "max": 2.528,
+          "std_dev": 0.124,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": 4.6
+        "improvement_pct": 3.9
       },
       {
         "delay_ms": 20,
         "full_handshake": {
           "count": 6,
-          "avg": 48.39,
-          "median": 47.059,
-          "min": 46.512,
+          "avg": 48.015,
+          "median": 46.875,
+          "min": 46.154,
           "max": 54.054,
-          "std_dev": 2.635,
+          "std_dev": 2.998,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 47.202,
-          "median": 47.059,
-          "min": 46.154,
-          "max": 49.18,
-          "std_dev": 0.966,
+          "avg": 48.649,
+          "median": 48.78,
+          "min": 48.387,
+          "max": 48.78,
+          "std_dev": 0.203,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": 2.5
+        "improvement_pct": -1.3
       },
       {
         "delay_ms": 100,
         "full_handshake": {
           "count": 6,
-          "avg": 211.823,
+          "avg": 213.054,
           "median": 214.286,
           "min": 206.897,
           "max": 214.286,
-          "std_dev": 3.483,
+          "std_dev": 3.017,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "session_resumption": {
           "count": 6,
-          "avg": 219.577,
+          "avg": 222.324,
           "median": 222.222,
           "min": 214.286,
-          "max": 222.222,
-          "std_dev": 3.741,
+          "max": 230.769,
+          "std_dev": 5.215,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
         },
         "resumption_verified": true,
-        "improvement_pct": -3.7
+        "improvement_pct": -4.4
       },
       {
         "delay_ms": 300,
@@ -327,7 +327,7 @@
           "median": 633.333,
           "min": 600.0,
           "max": 666.667,
-          "std_dev": 33.334,
+          "std_dev": 36.515,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0
@@ -338,7 +338,7 @@
           "median": 600.0,
           "min": 600.0,
           "max": 666.667,
-          "std_dev": 31.427,
+          "std_dev": 34.427,
           "failures": 0,
           "total_runs": 6,
           "failure_rate": 0.0

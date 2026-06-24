@@ -1,7 +1,7 @@
 {
   "experiment": "clienthello_and_mtu",
   "mitigation": "single_hybrid_group",
-  "timestamp": "2026-06-24T03:15:46.314050",
+  "timestamp": "2026-06-24T14:39:03.371961",
   "iterations": 3,
   "network": {
     "mtu_values": [
@@ -11,7 +11,7 @@
     "delay_ms": 0,
     "loss_percent": 0
   },
-  "docker_image": "openquantumsafe/oqs-ossl3",
+  "docker_image": "pq-lab:latest (from openquantumsafe/oqs-ossl3)",
   "raw": {
     "classical": {
       "clienthello_size": {
@@ -27,11 +27,11 @@
           "mtu": 1500,
           "packet_count": {
             "count": 3,
-            "avg": 19.0,
-            "median": 19,
-            "min": 19,
+            "avg": 18.333,
+            "median": 18,
+            "min": 18,
             "max": 19,
-            "std_dev": 0.0
+            "std_dev": 0.577
           },
           "max_pkt_len": {
             "count": 3,
@@ -46,11 +46,11 @@
           "mtu": 1280,
           "packet_count": {
             "count": 3,
-            "avg": 21.0,
+            "avg": 20.667,
             "median": 21,
-            "min": 21,
+            "min": 20,
             "max": 21,
-            "std_dev": 0.0
+            "std_dev": 0.577
           },
           "max_pkt_len": {
             "count": 3,
@@ -100,7 +100,7 @@
             "median": 21,
             "min": 20,
             "max": 21,
-            "std_dev": 0.471
+            "std_dev": 0.577
           },
           "max_pkt_len": {
             "count": 3,
@@ -129,9 +129,9 @@
             "count": 3,
             "avg": 19.0,
             "median": 19,
-            "min": 18,
-            "max": 20,
-            "std_dev": 0.816
+            "min": 19,
+            "max": 19,
+            "std_dev": 0.0
           },
           "max_pkt_len": {
             "count": 3,
@@ -150,7 +150,7 @@
             "median": 21,
             "min": 20,
             "max": 21,
-            "std_dev": 0.471
+            "std_dev": 0.577
           },
           "max_pkt_len": {
             "count": 3,
