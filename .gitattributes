@@ -1,0 +1,18 @@
+# Treat these as binary — never apply line-ending (CRLF/LF) conversion
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ico  binary
+*.pptx binary
+*.docx binary
+*.xlsx binary
+*.zip  binary
+
+# Source/text files: normalize to LF in the repo
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.csv  text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
