@@ -1,0 +1,30 @@
+{
+  "experiment": "packet_loss",
+  "mitigation": "cert_compression",
+  "timestamp": "2026-06-24T04:01:04.623039",
+  "iterations": 1,
+  "network": {
+    "compressor": "gzip/DEFLATE (approximates RFC 8879 zlib)",
+    "mss_1500": 1460,
+    "mss_1280": 1240
+  },
+  "docker_image": "pq-lab:latest (from openquantumsafe/oqs-ossl3)",
+  "raw": {
+    "rsa2048": {
+      "der_bytes": 791,
+      "deflate_bytes": 753
+    },
+    "mldsa44": {
+      "der_bytes": 3991,
+      "deflate_bytes": 3976
+    },
+    "mldsa65": {
+      "der_bytes": 5520,
+      "deflate_bytes": 5495
+    },
+    "mldsa87": {
+      "der_bytes": 7478,
+      "deflate_bytes": 7466
+    }
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "experiment": "packet_loss",
+  "mitigation": "session_resumption",
+  "timestamp": "2026-06-24T04:13:02.237413",
+  "iterations": 6,
+  "network": {
+    "loss_profiles_pct": [
+      0,
+      1,
+      5
+    ],
+    "delay_ms": 20,
+    "method": "openssl s_time",
+    "s_time_runs": 6,
+    "s_time_window_s": 5
+  },
+  "docker_image": "pq-lab:latest (from openquantumsafe/oqs-ossl3)",
+  "raw": {
+    "classical": [
+      {
+        "loss_percent": 0,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 48.317,
+          "median": 47.619,
+          "min": 45.802,
+          "max": 53.571,
+          "std_dev": 2.529,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 47.885,
+          "median": 48.194,
+          "min": 46.512,
+          "max": 48.78,
+          "std_dev": 0.776,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": 0.9
+      },
+      {
+        "loss_percent": 1,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 56.688,
+          "median": 56.398,
+          "min": 50.847,
+          "max": 65.934,
+          "std_dev": 5.097,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 62.548,
+          "median": 62.507,
+          "min": 56.604,
+          "max": 68.182,
+          "std_dev": 4.057,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": -10.3
+      },
+      {
+        "loss_percent": 5,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 120.806,
+          "median": 120.048,
+          "min": 96.774,
+          "max": 146.341,
+          "std_dev": 16.96,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 151.221,
+          "median": 150.736,
+          "min": 113.208,
+          "max": 187.5,
+          "std_dev": 32.989,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": -25.2
+      }
+    ],
+    "hybrid": [
+      {
+        "loss_percent": 0,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 49.387,
+          "median": 49.18,
+          "min": 48.78,
+          "max": 50.0,
+          "std_dev": 0.456,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 48.486,
+          "median": 48.2,
+          "min": 47.244,
+          "max": 50.847,
+          "std_dev": 1.29,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": 1.8
+      },
+      {
+        "loss_percent": 1,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 60.154,
+          "median": 57.692,
+          "min": 47.619,
+          "max": 72.289,
+          "std_dev": 8.674,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 63.941,
+          "median": 62.191,
+          "min": 49.18,
+          "max": 82.192,
+          "std_dev": 9.779,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": -6.3
+      },
+      {
+        "loss_percent": 5,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 132.974,
+          "median": 136.434,
+          "min": 98.361,
+          "max": 181.818,
+          "std_dev": 27.197,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 112.983,
+          "median": 122.654,
+          "min": 72.289,
+          "max": 142.857,
+          "std_dev": 26.926,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": 15.0
+      }
+    ],
+    "pq_only": [
+      {
+        "loss_percent": 0,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 47.784,
+          "median": 47.244,
+          "min": 46.875,
+          "max": 50.847,
+          "std_dev": 1.393,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 47.313,
+          "median": 47.244,
+          "min": 46.512,
+          "max": 48.387,
+          "std_dev": 0.59,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": 1.0
+      },
+      {
+        "loss_percent": 1,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 63.694,
+          "median": 55.274,
+          "min": 48.78,
+          "max": 111.111,
+          "std_dev": 21.582,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 54.641,
+          "median": 53.221,
+          "min": 46.512,
+          "max": 66.667,
+          "std_dev": 7.772,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": 14.2
+      },
+      {
+        "loss_percent": 5,
+        "delay_ms": 20,
+        "full_handshake": {
+          "count": 6,
+          "avg": 104.122,
+          "median": 101.421,
+          "min": 85.714,
+          "max": 137.255,
+          "std_dev": 18.213,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "session_resumption": {
+          "count": 6,
+          "avg": 149.905,
+          "median": 142.938,
+          "min": 78.947,
+          "max": 230.769,
+          "std_dev": 56.982,
+          "failures": 0,
+          "total_runs": 6,
+          "failure_rate": 0.0
+        },
+        "resumption_verified": true,
+        "improvement_pct": -44.0
+      }
+    ]
+  }
+}

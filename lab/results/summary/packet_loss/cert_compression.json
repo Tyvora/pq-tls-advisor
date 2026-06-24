@@ -1,0 +1,58 @@
+{
+  "experiment": "packet_loss",
+  "mitigation": "cert_compression",
+  "timestamp": "2026-06-24T04:01:04.623039",
+  "iterations": 1,
+  "network": {
+    "compressor": "gzip/DEFLATE (approximates RFC 8879 zlib)",
+    "mss_1500": 1460,
+    "mss_1280": 1240
+  },
+  "docker_image": "pq-lab:latest (from openquantumsafe/oqs-ossl3)",
+  "summary": {
+    "rsa2048": {
+      "label": "RSA-2048 (classical)",
+      "raw_der_bytes": 791,
+      "compressed_bytes": 753,
+      "compression_pct": 4.8,
+      "bloat_vs_rsa": 1.0,
+      "packets_raw_mtu1500": 1,
+      "packets_compressed_mtu1500": 1,
+      "packets_raw_mtu1280": 1,
+      "packets_compressed_mtu1280": 1
+    },
+    "mldsa44": {
+      "label": "ML-DSA-44 (PQ)",
+      "raw_der_bytes": 3991,
+      "compressed_bytes": 3976,
+      "compression_pct": 0.4,
+      "bloat_vs_rsa": 5.05,
+      "packets_raw_mtu1500": 3,
+      "packets_compressed_mtu1500": 3,
+      "packets_raw_mtu1280": 4,
+      "packets_compressed_mtu1280": 4
+    },
+    "mldsa65": {
+      "label": "ML-DSA-65 (PQ)",
+      "raw_der_bytes": 5520,
+      "compressed_bytes": 5495,
+      "compression_pct": 0.5,
+      "bloat_vs_rsa": 6.98,
+      "packets_raw_mtu1500": 4,
+      "packets_compressed_mtu1500": 4,
+      "packets_raw_mtu1280": 5,
+      "packets_compressed_mtu1280": 5
+    },
+    "mldsa87": {
+      "label": "ML-DSA-87 (PQ)",
+      "raw_der_bytes": 7478,
+      "compressed_bytes": 7466,
+      "compression_pct": 0.2,
+      "bloat_vs_rsa": 9.45,
+      "packets_raw_mtu1500": 6,
+      "packets_compressed_mtu1500": 6,
+      "packets_raw_mtu1280": 7,
+      "packets_compressed_mtu1280": 7
+    }
+  }
+}

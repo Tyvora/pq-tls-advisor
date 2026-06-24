@@ -1,0 +1,167 @@
+{
+  "experiment": "clienthello_and_mtu",
+  "mitigation": "single_hybrid_group",
+  "timestamp": "2026-06-24T03:15:46.314050",
+  "iterations": 3,
+  "network": {
+    "mtu_values": [
+      1500,
+      1280
+    ],
+    "delay_ms": 0,
+    "loss_percent": 0
+  },
+  "docker_image": "openquantumsafe/oqs-ossl3",
+  "raw": {
+    "classical": {
+      "clienthello_size": {
+        "count": 5,
+        "avg": 379.0,
+        "median": 379,
+        "min": 379,
+        "max": 379,
+        "std_dev": 0.0
+      },
+      "mtu": {
+        "mtu_1500": {
+          "mtu": 1500,
+          "packet_count": {
+            "count": 3,
+            "avg": 19.0,
+            "median": 19,
+            "min": 19,
+            "max": 19,
+            "std_dev": 0.0
+          },
+          "max_pkt_len": {
+            "count": 3,
+            "avg": 6922.0,
+            "median": 6922,
+            "min": 6922,
+            "max": 6922,
+            "std_dev": 0.0
+          }
+        },
+        "mtu_1280": {
+          "mtu": 1280,
+          "packet_count": {
+            "count": 3,
+            "avg": 21.0,
+            "median": 21,
+            "min": 21,
+            "max": 21,
+            "std_dev": 0.0
+          },
+          "max_pkt_len": {
+            "count": 3,
+            "avg": 6140.0,
+            "median": 6140,
+            "min": 6140,
+            "max": 6140,
+            "std_dev": 0.0
+          }
+        }
+      }
+    },
+    "pq_only": {
+      "clienthello_size": {
+        "count": 5,
+        "avg": 1525.0,
+        "median": 1525,
+        "min": 1525,
+        "max": 1525,
+        "std_dev": 0.0
+      },
+      "mtu": {
+        "mtu_1500": {
+          "mtu": 1500,
+          "packet_count": {
+            "count": 3,
+            "avg": 19.0,
+            "median": 19,
+            "min": 19,
+            "max": 19,
+            "std_dev": 0.0
+          },
+          "max_pkt_len": {
+            "count": 3,
+            "avg": 6926.0,
+            "median": 6926,
+            "min": 6926,
+            "max": 6926,
+            "std_dev": 0.0
+          }
+        },
+        "mtu_1280": {
+          "mtu": 1280,
+          "packet_count": {
+            "count": 3,
+            "avg": 20.667,
+            "median": 21,
+            "min": 20,
+            "max": 21,
+            "std_dev": 0.471
+          },
+          "max_pkt_len": {
+            "count": 3,
+            "avg": 6140.0,
+            "median": 6140,
+            "min": 6140,
+            "max": 6140,
+            "std_dev": 0.0
+          }
+        }
+      }
+    },
+    "hybrid_single": {
+      "clienthello_size": {
+        "count": 5,
+        "avg": 1557.0,
+        "median": 1557,
+        "min": 1557,
+        "max": 1557,
+        "std_dev": 0.0
+      },
+      "mtu": {
+        "mtu_1500": {
+          "mtu": 1500,
+          "packet_count": {
+            "count": 3,
+            "avg": 19.0,
+            "median": 19,
+            "min": 18,
+            "max": 20,
+            "std_dev": 0.816
+          },
+          "max_pkt_len": {
+            "count": 3,
+            "avg": 6938.0,
+            "median": 6938,
+            "min": 6938,
+            "max": 6938,
+            "std_dev": 0.0
+          }
+        },
+        "mtu_1280": {
+          "mtu": 1280,
+          "packet_count": {
+            "count": 3,
+            "avg": 20.667,
+            "median": 21,
+            "min": 20,
+            "max": 21,
+            "std_dev": 0.471
+          },
+          "max_pkt_len": {
+            "count": 3,
+            "avg": 6140.0,
+            "median": 6140,
+            "min": 6140,
+            "max": 6140,
+            "std_dev": 0.0
+          }
+        }
+      }
+    }
+  }
+}

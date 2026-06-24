@@ -1,0 +1,47 @@
+{
+  "experiment": "clienthello_and_mtu",
+  "mitigation": "single_hybrid_group",
+  "timestamp": "2026-06-24T03:15:46.314050",
+  "iterations": 3,
+  "network": {
+    "mtu_values": [
+      1500,
+      1280
+    ],
+    "delay_ms": 0,
+    "loss_percent": 0
+  },
+  "docker_image": "openquantumsafe/oqs-ossl3",
+  "summary": {
+    "classical": {
+      "label": "Classical (x25519)",
+      "group": "x25519",
+      "clienthello_bytes": 379.0,
+      "packets_mtu_1500": 19.0,
+      "packets_mtu_1280": 21.0,
+      "inflated_at_1280": true,
+      "est_segments_mtu_1500": 1,
+      "est_segments_mtu_1280": 1
+    },
+    "pq_only": {
+      "label": "PQ-Only (MLKEM768)",
+      "group": "MLKEM768",
+      "clienthello_bytes": 1525.0,
+      "packets_mtu_1500": 19.0,
+      "packets_mtu_1280": 20.667,
+      "inflated_at_1280": true,
+      "est_segments_mtu_1500": 2,
+      "est_segments_mtu_1280": 2
+    },
+    "hybrid_single": {
+      "label": "Hybrid single group (FIX)",
+      "group": "X25519MLKEM768",
+      "clienthello_bytes": 1557.0,
+      "packets_mtu_1500": 19.0,
+      "packets_mtu_1280": 20.667,
+      "inflated_at_1280": true,
+      "est_segments_mtu_1500": 2,
+      "est_segments_mtu_1280": 2
+    }
+  }
+}
