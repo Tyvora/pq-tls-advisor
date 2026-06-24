@@ -1,18 +1,24 @@
 """
 Handshake measurement helpers.
 
-All handshakes run inside the persistent client container via `docker exec`,
-and timing is measured in Python around that exec. The exec adds a small,
-roughly constant overhead to every measurement, so ABSOLUTE numbers are an
-upper bound; the RELATIVE comparisons we care about (Classical vs Hybrid vs
-PQ, and full vs resumed) remain valid because the overhead is the same for
-every run.
+Latency is measured with `openssl s_time`, which runs many handshakes inside a
+single process and reports how many complete in a fixed wall-clock window; the
+per-handshake latency is window / count. This amortises process startup and
+avoids the ~40-150 ms docker-exec overhead that would otherwise dominate a ~2 ms
+local handshake. s_time has no `-groups` flag, so the client's TLS group is
+forced via an OpenSSL config (system_default Groups=...). It exposes `-new`
+(full handshake) and `-reuse` (PSK resumption) directly.
 
-Session resumption is REAL here:
-  1. We make one connection with `-sess_out` to capture a TLS 1.3 session
-     ticket into a file inside the client container.
-  2. Subsequent connections use `-sess_in` on that file. OpenSSL prints
-     "Reused" when the PSK resumption actually took effect, which we verify.
+One-off handshakes (ClientHello-size probing via -msg, resumption verification)
+still run through `docker exec` on the persistent client container; those are
+NOT used for latency timing.
+
+Session resumption is REAL: a connection with `-sess_out` captures a TLS 1.3
+ticket, and `-sess_in` reuses it; OpenSSL prints "Reused" when PSK resumption
+actually engaged (we verify this).
+
+Note: in TLS 1.3 both full and resumed handshakes are 1-RTT, so resumption saves
+bytes and CPU, NOT a round-trip.
 """
 
 import time

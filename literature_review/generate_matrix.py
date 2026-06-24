@@ -973,12 +973,16 @@ MATRIX = [
 # ─────────────────────────────────────────────────────────────────────────────
 # LAB-TESTED PROBLEMS  (selected for Docker Lab experiments)
 # ─────────────────────────────────────────────────────────────────────────────
+# Problems with DIRECT measured data from the Docker lab (experiments actually run).
 LAB_TESTED = {
-    ("Classical TLS 1.3", "Large Certificate Chains"),
+    ("Classical TLS 1.3", "ClientHello Size Sensitivity"),
     ("Classical TLS 1.3", "Full-Handshake Latency"),
     ("Hybrid TLS 1.3",    "ClientHello Inflation and MTU Fragmentation"),
     ("Hybrid TLS 1.3",    "Packet Loss Sensitivity"),
+    ("Hybrid TLS 1.3",    "High-RTT and Mobile Network Latency"),
+    ("Hybrid TLS 1.3",    "PQ Certificate Authentication Inflation"),
     ("PQ-Only TLS 1.3",   "High Packet Loss Degradation"),
+    ("PQ-Only TLS 1.3",   "Satellite and High-Latency Link Degradation"),
     ("PQ-Only TLS 1.3",   "PQ Certificate Authentication Bloat"),
 }
 

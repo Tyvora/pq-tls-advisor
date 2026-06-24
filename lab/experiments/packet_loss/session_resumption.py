@@ -1,24 +1,26 @@
 """
 Experiment: Packet Loss Sensitivity
-Mitigation: Session Resumption (PSK, RFC 8446)
+Question: does packet loss hurt PQ/Hybrid handshakes more than Classical, and
+does Session Resumption (PSK, RFC 8446) mitigate it?
 
-Problem:
-  PQ and Hybrid modes send larger TLS flights than Classical. More bytes on the
-  wire means a higher chance that at least one packet is lost, and every loss
-  costs a retransmission timeout. So loss hurts PQ/Hybrid more than Classical.
+Hypothesis (NOT supported by our data — see Findings):
+  Larger PQ/Hybrid flights -> more packets -> more loss exposure -> worse latency.
 
-Mitigation tested (REAL resumption):
-  A first connection stores a TLS 1.3 session ticket (-sess_out). Reconnects
-  use it (-sess_in) and resume via PSK, skipping the large key-exchange flight.
-  We verify OpenSSL actually reports "Reused".
+What we measure, for Classical / Hybrid / PQ-Only at loss = 0% / 1% / 5%
+(20 ms base RTT), via `openssl s_time`:
+  - Full-handshake latency
+  - Resumed-handshake latency (real PSK; we verify OpenSSL reports "Reused")
 
-What we measure, for Classical / Hybrid / PQ-Only, at loss = 0% / 1% / 5%:
-  - Full-handshake latency distribution
-  - Resumed-handshake latency distribution
-  - Improvement % and how it grows with loss
+Findings (this run + the combined-worst-case experiment):
+  - Loss raises latency for ALL modes by a similar factor; the three are
+    statistically indistinguishable. The per-connection TCP retransmission
+    timeout dominates and is largely size-independent.
+  - Session resumption's benefit under loss is within measurement noise: in
+    TLS 1.3 resumption saves bytes/CPU, not a round-trip, so it does not
+    materially cut handshake latency here.
 
 Run:
-  python -m lab.experiments.packet_loss.session_resumption
+  python lab/experiments/packet_loss/session_resumption.py
 """
 
 import sys
@@ -31,12 +33,17 @@ from shared.docker_helpers     import (
     start_server, stop_server, start_client, full_cleanup,
 )
 from shared.netem_helpers      import apply_netem, clear_netem
-from shared.handshake          import measure_latency, resumption_verified, STIME_RUNS, STIME_DURATION
+from shared.handshake          import measure_latency, resumption_verified
 from shared.statistics_helpers import compute_full_stats
 from shared.json_writer        import save_results
 
 EXPERIMENT = "packet_loss"
 MITIGATION = "session_resumption"
+
+# Heavier sampling (matches combined_worst_case): loss latency is high-variance,
+# so we average many windows for stable, trustworthy means.
+RUNS   = 12
+WINDOW = 8
 
 MODES = {
     "classical": {"label": "Classical TLS 1.3", "group": "x25519"},
@@ -55,8 +62,8 @@ def run_profile(server_name: str, group: str, profile: dict) -> dict:
     print(f"    loss={profile['loss_percent']}%  delay={profile['delay_ms']}ms")
     apply_netem(server_name, delay_ms=profile["delay_ms"], loss_percent=profile["loss_percent"])
 
-    full_times, full_fails = measure_latency(server_name, group, "full")
-    res_times, res_fails = measure_latency(server_name, group, "resume")
+    full_times, full_fails = measure_latency(server_name, group, "full", runs=RUNS, duration=WINDOW)
+    res_times, res_fails = measure_latency(server_name, group, "resume", runs=RUNS, duration=WINDOW)
     verified = resumption_verified(server_name, group)
 
     clear_netem(server_name)
@@ -116,10 +123,10 @@ def main():
         mitigation = MITIGATION,
         raw_data   = raw,
         summary    = summary,
-        iterations = STIME_RUNS,
+        iterations = RUNS,
         network    = {"loss_profiles_pct": [p["loss_percent"] for p in LOSS_PROFILES],
                       "delay_ms": 20, "method": "openssl s_time",
-                      "s_time_runs": STIME_RUNS, "s_time_window_s": STIME_DURATION},
+                      "s_time_runs": RUNS, "s_time_window_s": WINDOW},
     )
     print("\n=== Done ===")
 

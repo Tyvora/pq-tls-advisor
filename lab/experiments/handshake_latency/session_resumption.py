@@ -1,23 +1,25 @@
 """
 Experiment: Handshake Latency under High RTT
-Mitigation: Session Resumption (PSK, RFC 8446)
+Question: does the deployment mode (Classical / Hybrid / PQ-Only) change
+handshake latency as RTT grows, and does Session Resumption help?
 
-Problem:
-  PQ/Hybrid handshakes carry larger messages. Under high RTT each round-trip is
-  expensive, so the size penalty of PQ is amplified the further away the server.
+Hypothesis (NOT supported by our data — see Findings):
+  PQ's larger messages make its latency grow faster than Classical as RTT rises.
 
-Mitigation tested (REAL resumption):
-  Session Resumption replaces the full key-exchange flight with a PSK, cutting
-  the bytes (and often a round-trip) for repeat connections. We verify OpenSSL
-  reports "Reused".
+What we measure, for Classical / Hybrid / PQ-Only at RTT = 0/20/100/300 ms,
+via `openssl s_time`:
+  - Full-handshake latency
+  - Resumed-handshake latency (real PSK; we verify OpenSSL reports "Reused")
 
-What we measure, for Classical / Hybrid / PQ-Only, at RTT = 0/20/100/300 ms:
-  - Full-handshake latency distribution
-  - Resumed-handshake latency distribution
-  - Improvement % per RTT level
+Findings:
+  - Latency is dominated by RTT and is essentially IDENTICAL across the three
+    modes at every RTT level (e.g. ~212 ms for all at 100 ms). PQ's size cost
+    does not show up as a latency cost.
+  - Resumption gives no meaningful latency gain here: in TLS 1.3 both full and
+    resumed handshakes are 1-RTT, so resumption saves bytes/CPU, not a round-trip.
 
 Run:
-  python -m lab.experiments.handshake_latency.session_resumption
+  python lab/experiments/handshake_latency/session_resumption.py
 """
 
 import sys

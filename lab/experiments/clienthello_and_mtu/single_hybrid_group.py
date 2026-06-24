@@ -1,26 +1,33 @@
 """
 Experiment: ClientHello Inflation & MTU Fragmentation
-Mitigation: Single Hybrid Group (X25519MLKEM768)
+Mitigation context: the standardised single hybrid group (X25519MLKEM768)
 
 Problem:
   A Hybrid ClientHello carries a post-quantum key share (~1.1 KB) on top of the
-  classical one. If the client sends SEPARATE key shares (x25519 AND mlkem768)
-  the ClientHello inflates further. Under a constrained MTU (1280 — minimum IPv6
-  / typical VPN), a large ClientHello flight is split into more packets, raising
-  loss and failure probability.
+  classical one. Under a constrained MTU (1280 — minimum IPv6 / typical VPN) a
+  large ClientHello is split into more packets, raising loss/failure probability.
 
-Mitigation tested (a real A/B comparison):
-  hybrid_single : -groups x25519_mlkem768   <- ONE combined named group (the fix)
-  hybrid_multi  : -groups x25519:mlkem768    <- two speculative key shares (anti-pattern)
+What we measure, for Classical / PQ-Only / Hybrid (single group):
+  1. ClientHello size in bytes (parsed from `openssl s_client -msg`)
+  2. Empirical packet count per handshake at MTU=1500 vs 1280 (tcpdump on server)
+  3. Analytical segment count derived from the measured size (the reliable
+     fragmentation metric — see note below)
 
-What we measure:
-  1. ClientHello size (bytes) for: classical / pq_only / hybrid_single / hybrid_multi
-     (parsed from `openssl s_client -msg`)
-  2. Packet count per handshake at MTU=1500 vs MTU=1280  (from tcpdump on server)
-  3. Whether the constrained MTU inflates the packet count (fragmentation signal)
+Notes:
+  - We do NOT test a "multiple separate key shares" anti-pattern: OpenSSL sends
+    exactly one key_share (for its top group) and only lists the rest in
+    supported_groups, so it is not reproducible from the CLI.
+  - The empirical tcpdump `max_pkt_len` reflects GSO/TSO segment aggregation on
+    the virtual interface (values ~6-7 KB), NOT real on-wire packet size. Use
+    `est_segments` (analytical, deterministic from the ClientHello size) as the
+    trustworthy fragmentation indicator.
+
+Findings:
+  ClientHello ~379 B (Classical) vs ~1557 B (Hybrid) = ~4x inflation; the Hybrid
+  ClientHello needs 2 segments at MTU=1280 while Classical fits in 1.
 
 Run:
-  python -m lab.experiments.clienthello_and_mtu.single_hybrid_group
+  python lab/experiments/clienthello_and_mtu/single_hybrid_group.py
 """
 
 import sys

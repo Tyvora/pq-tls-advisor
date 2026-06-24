@@ -4,36 +4,29 @@
 **Category:** MTU / Fragmentation
 
 ## Problem
-
 A Hybrid ClientHello carries a post-quantum key share (~1.1 KB) on top of the
-classical X25519 one. If the client offers **separate** key shares
-(`x25519` AND `mlkem768`) instead of one combined group, the ClientHello
-inflates further. On a constrained MTU (1280 — minimum IPv6 / typical VPN),
-a large ClientHello flight is split into more packets, raising loss and
-handshake-failure probability.
+classical X25519 one. Under a constrained MTU (1280 — minimum IPv6 / typical
+VPN) a large ClientHello is split into more packets, raising loss/failure risk.
 
-## Mitigation Tested — a real A/B comparison
+## What We Measure (Classical / PQ-Only / Hybrid single group)
+1. ClientHello size in bytes (`openssl s_client -msg`)
+2. Empirical packet count per handshake at MTU=1500 vs 1280 (tcpdump on server)
+3. Analytical segment count derived from the measured size (the reliable metric)
 
-| Variant | `-groups` | Meaning |
-|---------|-----------|---------|
-| `hybrid_single` | `x25519_mlkem768` | **The fix** — one combined named group |
-| `hybrid_multi`  | `x25519:mlkem768` | Anti-pattern — two speculative key shares |
-| `classical`     | `x25519`          | Baseline |
-| `pq_only`       | `mlkem768`        | Reference |
+## Notes
+- We do **not** test a "multiple separate key shares" anti-pattern: OpenSSL
+  sends exactly one key_share (for its top group) and lists the rest in
+  supported_groups, so it is not reproducible from the CLI.
+- The tcpdump `max_pkt_len` (~6–7 KB) is a GSO/TSO aggregation artifact on the
+  virtual interface, **not** real on-wire packet size. Use `est_segments`
+  (analytical, deterministic from the ClientHello size) as the fragmentation
+  indicator.
 
-## What We Measure
-
-1. **ClientHello size (bytes)** for each variant — parsed from `openssl s_client -msg`
-2. **Packet count per handshake** at MTU=1500 vs MTU=1280 (tcpdump on server)
-3. **Fragmentation signal** — does the 1280 MTU inflate the packet count?
+## Findings
+ClientHello ~379 B (Classical) vs ~1557 B (Hybrid) = **~4× inflation**. The
+Hybrid ClientHello needs **2 segments at MTU=1280** while Classical fits in 1.
 
 ## Run
-
 ```bash
 python lab/experiments/clienthello_and_mtu/single_hybrid_group.py
 ```
-
-## Expected Result
-
-`hybrid_single` ClientHello should be smaller than `hybrid_multi`, and should
-need fewer packets at MTU=1280 — demonstrating the mitigation.

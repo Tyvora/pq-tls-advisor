@@ -3,30 +3,22 @@
 **Mode:** Classical / Hybrid / PQ-Only TLS 1.3  
 **Category:** Latency
 
-## Problem
-
-PQ handshakes involve larger messages. Under high RTT, each additional
-byte costs more — making the latency gap between Classical and PQ
-disproportionately larger as RTT increases.
-
-## Mitigation Tested
-
-**Session Resumption (PSK)** — reduces the number of round-trips required,
-cutting RTT amplification significantly for repeat connections.
+## Question
+Does the deployment mode change handshake latency as RTT grows, and does
+Session Resumption help?
 
 ## What We Measure
+Full vs resumed handshake latency at RTT = 0 / 20 / 100 / 300 ms for all three
+modes, via `openssl s_time`.
 
-- Full handshake latency at RTT = 0ms / 20ms / 100ms / 300ms
-- Session Resumption latency at the same RTT values
-- Improvement percentage per mode per RTT level
+## Findings
+- Latency is dominated by RTT and is essentially **identical across the three
+  modes** at every RTT level (e.g. ~212 ms for all at 100 ms). PQ's size cost
+  does **not** appear as a latency cost.
+- Resumption gives no meaningful latency gain: in TLS 1.3 both full and resumed
+  handshakes are 1-RTT, so resumption saves bytes/CPU, not a round-trip.
 
 ## Run
-
 ```bash
-python -m lab.experiments.handshake_latency.session_resumption
+python lab/experiments/handshake_latency/session_resumption.py
 ```
-
-## Expected Result
-
-At RTT=300ms (satellite), PQ-Only should show the worst baseline latency
-and the greatest absolute improvement from Session Resumption.

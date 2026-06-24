@@ -20,7 +20,9 @@ def compute_stats(values: list[float]) -> dict:
     sorted_v = sorted(values)
     avg = sum(sorted_v) / n
     median = sorted_v[n // 2] if n % 2 != 0 else (sorted_v[n // 2 - 1] + sorted_v[n // 2]) / 2
-    std_dev = math.sqrt(sum((x - avg) ** 2 for x in sorted_v) / n)
+    # sample standard deviation (Bessel's correction, n-1); 0 for a single sample
+    variance = sum((x - avg) ** 2 for x in sorted_v) / (n - 1) if n > 1 else 0.0
+    std_dev = math.sqrt(variance)
 
     return {
         "count":   n,

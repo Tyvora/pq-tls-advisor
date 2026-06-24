@@ -3,12 +3,11 @@ Docker lifecycle helpers shared across all experiments.
 
 Design notes:
   - The SERVER runs as a long-lived detached container (one per mode).
-  - The CLIENT is ALSO a long-lived container. We run each handshake via
-    `docker exec` instead of `docker run --rm`, because spinning up a new
-    container per handshake adds hundreds of milliseconds of startup noise
-    that would dominate (and invalidate) the actual TLS timing.
-  - A persistent client also lets us share a TLS session file between two
-    connections on disk, which is what real session resumption requires.
+  - The CLIENT is ALSO a long-lived container, used for one-off `docker exec`
+    operations (ClientHello-size probing, resumption verification) and to host
+    the persistent TLS session file that real resumption needs. Bulk latency
+    timing is done by `openssl s_time` inside this container (see handshake.py),
+    not by per-handshake exec.
 """
 
 import subprocess
@@ -70,12 +69,12 @@ def remove_network():
 
 # ── Certificates ──────────────────────────────────────────────────────────────
 
-# sig_alg passed to `openssl req -newkey`. Classical = rsa:2048.
-# PQ signature algs depend on the OQS provider build; we try in order.
+# sig_alg passed to `openssl req -newkey`. Verified against the image:
+# classical = rsa:2048; PQ signatures are MLDSA44/65/87 (FIPS 204), native in the
+# OpenSSL 3.5 default provider. Experiments that need a PQ cert pass the alg name
+# directly to generate_cert(); this map only holds the default RSA used elsewhere.
 CERT_TYPES = {
-    "rsa":     "rsa:2048",
-    "mldsa65": "mldsa65",     # ML-DSA-65 (FIPS 204) — primary PQ name in OpenSSL 3.5
-    "dilithium3": "dilithium3",  # legacy OQS name, fallback
+    "rsa": "rsa:2048",
 }
 
 

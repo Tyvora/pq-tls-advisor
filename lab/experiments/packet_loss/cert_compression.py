@@ -20,12 +20,17 @@ Mitigation tested:
   and its DEFLATE-compressed size (gzip approximates the zlib codec named by
   RFC 8879), and estimate the packet count saved.
 
+Finding:
+  PQ certs are ~5-9.5x larger than RSA. Compression helps RSA (~5%) but is
+  USELESS for PQ (~0.5%) because PQ signatures/keys are high-entropy — so
+  compression does NOT solve PQ certificate bloat.
+
 Note:
-  PQ signature algorithms depend on the OQS/OpenSSL build. We probe several and
-  report whichever the image supports; unsupported ones are skipped, not faked.
+  ML-DSA is native in the OpenSSL 3.5 default provider. We probe several names
+  and report whichever the build supports; unsupported ones are skipped, not faked.
 
 Run:
-  python -m lab.experiments.packet_loss.cert_compression
+  python lab/experiments/packet_loss/cert_compression.py
 """
 
 import sys

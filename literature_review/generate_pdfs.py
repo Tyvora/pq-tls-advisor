@@ -740,11 +740,7 @@ def build_pdf_b():
             pc   = PROB_COLORS.get(mode, colors.HexColor("#444444"))
             bc   = LAB_BADGE_COLOR if lab else LIT_BADGE_COLOR
             tag  = "LAB" if lab else "LIT"
-            prob_label = cp(
-                f'  <b>{prob}</b>   '
-                f'<font color="#{bc.hexval()[2:] if len(bc.hexval())>2 else "888888"}"></font>',
-                cpr
-            )
+            prob_label = cp(f'  <b>{prob}</b>   ', cpr)
             # Build label with badge as separate cell
             badge_text = f'<font color="white"><b>[{tag}]</b></font>'
             rows.append([
