@@ -1,0 +1,24 @@
+# StarShield Knowledge Base — problem families (organisational only)
+# See design/CORE_PROBLEMS.md §1.2.
+schema_version: 1
+data_version: 1
+
+problem_families:
+  - family_id: clienthello_size_transport
+    name: ClientHello Size & Transport Constraints
+    description: Problems arising from ClientHello size and its transport behaviour.
+  - family_id: middlebox_compatibility
+    name: Middlebox / Compatibility
+    description: Path/middlebox rejection of TLS 1.3 structure or PQ key shares.
+  - family_id: certificate_flight
+    name: Certificate Flight Size Pressure
+    description: Inflation of the server authentication flight.
+  - family_id: latency_transport
+    name: Latency & Transport Behaviour
+    description: Round-trip, loss, compute, and transport-budget effects.
+  - family_id: security_advisory
+    name: Security & Architecture Advisories
+    description: Inherent security/architecture properties, not network faults.
+  - family_id: ecosystem
+    name: Ecosystem
+    description: Operational and ecosystem maturity considerations.

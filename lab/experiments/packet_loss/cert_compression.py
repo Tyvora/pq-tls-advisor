@@ -59,15 +59,20 @@ CERT_DEFS = [
 ]
 
 MSS_1500 = 1460   # 1500 MTU - 40 (IP+TCP)
-MSS_1280 = 1240   # 1280 MTU - 40
+MSS_1280 = 1240   # 1280 MTU - 40 
 
 
 def est_packets(nbytes: int, mss: int) -> int:
+    #بتعطيها حجم الشهاده ومساحه البكج وبتعطيك كم بجب بتحتاج الشهاده
     return max(1, math.ceil(nbytes / mss)) if nbytes else 0
 
 
 def measure_all_certs() -> dict:
-    """Read DER + DEFLATE-compressed sizes for every generated cert in the volume."""
+    """Read DER + DEFLATE-compressed sizes for every generated cert in the volume.
+    حجم الشهادة قبل الضغط كم؟
+    وحجمها بعد الضغط كم؟   
+    
+    """
     script = (
         "for d in /certs/*/; do "
         "  name=$(basename \"$d\"); "

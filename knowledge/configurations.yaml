@@ -1,0 +1,56 @@
+# StarShield Knowledge Base — candidate configurations (CFG-A..F)
+# Causally separated: KEX and Authentication varied independently.
+# See design/CONFIGURATION_MATRIX.md §3. Profile IDs → knowledge/profiles.yaml.
+# resumption_policy = optional everywhere: resumption is a Connection Variant
+# (evaluated as full/resumed in configuration_trials), not a config identity.
+schema_version: 1
+data_version: 1
+
+configurations:
+  - config_id: CFG-A
+    role: classical-baseline
+    kex_profile_id: X25519
+    auth_profile_id: RSA_2048
+    certificate_profile_id: LAB_DEFAULT
+    transport_profile_id: TCP
+    resumption_policy: optional
+
+  - config_id: CFG-B
+    role: isolate-pq-authentication        # A vs B → effect of ML-DSA auth only
+    kex_profile_id: X25519
+    auth_profile_id: MLDSA_65
+    certificate_profile_id: LAB_DEFAULT
+    transport_profile_id: TCP
+    resumption_policy: optional
+
+  - config_id: CFG-C
+    role: hybrid-kex-classical-auth        # A vs C → effect of hybrid KEX only
+    kex_profile_id: X25519_MLKEM768
+    auth_profile_id: RSA_2048
+    certificate_profile_id: LAB_DEFAULT
+    transport_profile_id: TCP
+    resumption_policy: optional
+
+  - config_id: CFG-D
+    role: full-hybrid                      # C vs D → effect of ML-DSA inside hybrid
+    kex_profile_id: X25519_MLKEM768
+    auth_profile_id: MLDSA_65
+    certificate_profile_id: LAB_DEFAULT
+    transport_profile_id: TCP
+    resumption_policy: optional
+
+  - config_id: CFG-E
+    role: isolate-pq-only-kex              # PQ-only KEX without C4 (classical auth)
+    kex_profile_id: MLKEM768
+    auth_profile_id: RSA_2048
+    certificate_profile_id: LAB_DEFAULT
+    transport_profile_id: TCP
+    resumption_policy: optional
+
+  - config_id: CFG-F
+    role: full-pq-only                     # E vs F → effect of ML-DSA inside PQ-only
+    kex_profile_id: MLKEM768
+    auth_profile_id: MLDSA_65
+    certificate_profile_id: LAB_DEFAULT
+    transport_profile_id: TCP
+    resumption_policy: optional

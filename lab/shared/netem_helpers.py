@@ -24,10 +24,12 @@ def apply_netem(container: str, delay_ms: int = 0, loss_percent: float = 0) -> b
 
 
 def clear_netem(container: str):
+    """بتحض تاثيرات الشبكه الي عملناها فوق وبترجعها لحالتها الاصليه"""
     docker("exec", container, "tc", "qdisc", "del", "dev", "eth0", "root")
 
 
 def set_mtu(container: str, mtu: int) -> bool:
+
     result = docker("exec", container, "ip", "link", "set", "dev", "eth0", "mtu", str(mtu))
     if result.returncode != 0:
         print(f"  WARNING: could not set MTU={mtu} on '{container}': {result.stderr.strip()}")

@@ -1,0 +1,12 @@
+# StarShield Knowledge Base — detection_rule_candidate_causes (authored)
+# The R-LARGE-CH finding cites C2 AND C13 as candidates (shared signature).
+# role = candidate ONLY. ground_truth_validated is a RUNTIME role and is NOT
+# authored here — and must not appear for C13 until the fault experiment runs.
+schema_version: 1
+data_version: 1
+
+detection_rule_candidate_causes:
+  - { rule_id: R-LARGE-CH, problem_id: C2,  role: candidate }
+  - { rule_id: R-LARGE-CH, problem_id: C13, role: candidate }
+  # C14 is NOT a candidate cause (at most contributing exposure if segmentation
+  # is measured) — never the confirmed cause of the failure.

@@ -1,0 +1,60 @@
+# StarShield Knowledge Base — configuration component profiles
+# Typed profile tables (no EAV). See design/KNOWLEDGE_BASE_SCHEMA.md §4.4.
+schema_version: 1
+data_version: 1
+
+kex_profiles:
+  - kex_profile_id: X25519
+    name: X25519
+    is_pq: false
+    is_hybrid: false
+    kex_class: classical
+  - kex_profile_id: X25519_MLKEM768
+    name: X25519 + ML-KEM-768
+    is_pq: true
+    is_hybrid: true
+    kex_class: hybrid
+  - kex_profile_id: MLKEM768
+    name: ML-KEM-768
+    is_pq: true
+    is_hybrid: false
+    kex_class: pq_only
+
+auth_profiles:
+  - auth_profile_id: RSA_2048
+    name: RSA-2048
+    is_pq: false
+    algorithm: RSA-2048
+    role: baseline
+  - auth_profile_id: MLDSA_65
+    name: ML-DSA-65
+    is_pq: true
+    algorithm: ML-DSA-65          # NIST Category 3, pairs with ML-KEM-768
+    role: baseline
+  - auth_profile_id: MLDSA_44
+    name: ML-DSA-44
+    is_pq: true
+    algorithm: ML-DSA-44
+    role: stress_variant
+  - auth_profile_id: MLDSA_87
+    name: ML-DSA-87
+    is_pq: true
+    algorithm: ML-DSA-87
+    role: stress_variant
+
+certificate_profiles:
+  # Verified against lab: shared/docker_helpers.py generates a single self-signed
+  # cert (`openssl req -x509 -new ... -subj /CN=pq-lab-<type>`). No intermediate,
+  # no root sent -> chain_depth = 1. This is why C3 (chain expansion) has
+  # lab_coverage = none: chain depth is not exercised experimentally.
+  - certificate_profile_id: LAB_DEFAULT
+    name: Single self-signed certificate (laboratory)
+    chain_depth: 1
+
+transport_profiles:
+  - transport_profile_id: TCP
+    name: TCP
+  # QUIC is NOT used by CFG-A..F in the MVP, but is kept here so C6 and
+  # mitigation_transport_requirements can reference it without free text.
+  - transport_profile_id: QUIC
+    name: QUIC

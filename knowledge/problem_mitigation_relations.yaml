@@ -1,0 +1,27 @@
+# StarShield Knowledge Base — problem_mitigation_relations
+# Each row reads literally: "<mitigation_id> <relation_type> <problem_id>".
+# Only relations to batch-2 problems (C2, C4, C13, C14). Relations to C3 (e.g.
+# Cert-Compression mitigates C3) are deferred until C3 is migrated.
+schema_version: 1
+data_version: 1
+
+problem_mitigation_relations:
+  # ---- C14 ----
+  - { pmr_id: PMR-001, mitigation_id: M-SINGLE-HYBRID-GROUP,     problem_id: C14, relation_type: mitigates,        condition_note: "additional inflation only; not the base ML-KEM size" }
+  - { pmr_id: PMR-002, mitigation_id: M-AVOID-MULTIPLE-KEYSHARES, problem_id: C14, relation_type: mitigates,        condition_note: "" }
+  - { pmr_id: PMR-003, mitigation_id: M-PMTUD-MSS,               problem_id: C14, relation_type: reduces_impact,   condition_note: "does not shrink the ClientHello" }
+
+  # ---- C2 ----
+  - { pmr_id: PMR-004, mitigation_id: M-GREASE,            problem_id: C2, relation_type: detects,                   condition_note: "unknown-group sub-cause only" }
+  - { pmr_id: PMR-005, mitigation_id: M-GREASE,            problem_id: C2, relation_type: prevents_future_occurrence, condition_note: "unknown-group sub-cause only" }
+  - { pmr_id: PMR-006, mitigation_id: M-STAGED-ROLLOUT,    problem_id: C2, relation_type: detects,                   condition_note: "" }
+  - { pmr_id: PMR-007, mitigation_id: M-STAGED-ROLLOUT,    problem_id: C2, relation_type: reduces_impact,            condition_note: "limits blast radius" }
+  - { pmr_id: PMR-008, mitigation_id: M-CONTROLLED-FALLBACK, problem_id: C2, relation_type: reduces_impact,          condition_note: "recovers from rejection; conflicts with strict no-downgrade" }
+
+  # ---- C13 ----
+  - { pmr_id: PMR-009, mitigation_id: M-CLIENTHELLO-PADDING, problem_id: C13, relation_type: conditionally_mitigates, condition_note: "pad away from a known bad boundary; adds bytes to all connections" }
+
+  # ---- C4 ----
+  - { pmr_id: PMR-010, mitigation_id: M-CLASSICAL-CERT-TRANSITION, problem_id: C4, relation_type: mitigates,              condition_note: "avoidance: C4 not applicable with classical cert" }
+  - { pmr_id: PMR-011, mitigation_id: M-CERTIFICATE-COMPRESSION,   problem_id: C4, relation_type: conditionally_mitigates, condition_note: "low benefit for high-entropy PQ; measured ~ negligible" }
+  - { pmr_id: PMR-012, mitigation_id: M-CACHED-INFORMATION,        problem_id: C4, relation_type: conditionally_mitigates, condition_note: "repeat connections only" }

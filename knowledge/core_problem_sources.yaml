@@ -1,0 +1,32 @@
+# StarShield Knowledge Base — core_problem ↔ source_record (M:N)
+# See design/CORE_PROBLEMS.md §1.1. C2 and C4 are merges; C13/C14 single-source.
+schema_version: 1
+data_version: 1
+
+core_problem_sources:
+  - { problem_id: C14, source_id: HYB-01, source_aspect: whole }
+  - { problem_id: C2,  source_id: HYB-02, source_aspect: whole }
+  - { problem_id: C2,  source_id: PQ-01,  source_aspect: rejection_aspect,
+      mapping_note: "compatibility/large-keyshare rejection part of PQ-01; hedge aspect -> C11" }
+  - { problem_id: C13, source_id: CLS-03, source_aspect: whole }
+  - { problem_id: C4,  source_id: HYB-07, source_aspect: whole }
+  - { problem_id: C4,  source_id: PQ-04,  source_aspect: whole }
+  # ---- Batch 5 mappings ----
+  - { problem_id: C1,  source_id: CLS-01, source_aspect: whole }
+  - { problem_id: C3,  source_id: CLS-02, source_aspect: whole }
+  - { problem_id: C5,  source_id: CLS-04, source_aspect: whole }
+  - { problem_id: C5,  source_id: HYB-08, source_aspect: whole }
+  - { problem_id: C5,  source_id: PQ-07,  source_aspect: rtt_aspect,
+      mapping_note: "RTT part of PQ-07; satellite part reclassified to a network profile" }
+  - { problem_id: C6,  source_id: CLS-06, source_aspect: whole }
+  - { problem_id: C6,  source_id: HYB-05, source_aspect: whole }
+  - { problem_id: C6,  source_id: PQ-05,  source_aspect: whole }
+  - { problem_id: C7,  source_id: HYB-04, source_aspect: whole }
+  - { problem_id: C7,  source_id: PQ-06,  source_aspect: whole }
+  - { problem_id: C8,  source_id: HYB-03, source_aspect: whole }
+  - { problem_id: C9,  source_id: CLS-05, source_aspect: whole }
+  - { problem_id: C10, source_id: HYB-06, source_aspect: whole }
+  - { problem_id: C11, source_id: PQ-02,  source_aspect: whole }
+  - { problem_id: C11, source_id: PQ-01,  source_aspect: hedge_aspect,
+      mapping_note: "classical-hedge aspect of PQ-01 (rejection aspect -> C2)" }
+  - { problem_id: C12, source_id: PQ-08,  source_aspect: whole }

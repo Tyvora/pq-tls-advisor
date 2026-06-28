@@ -1,0 +1,28 @@
+# StarShield Knowledge Base — policy_rules (Balanced constraints: GOVERNANCE/DISPLAY)
+# IMPORTANT: condition_rule_id is null on all rows -> these are NOT executed here.
+# Real enforcement is distributed:
+#   BAL-C1 (Tier must provide PQ)        -> tier_rules (CR-TIER-RECOMMENDED)
+#   BAL-C3 (compat failure rejects)      -> gate_rules (GR-G3-COMPAT)
+#   BAL-C4 (classical stays baseline)    -> tier_rules + policy_preference_rules
+#   BAL-C2 (advisories can't reject)     -> problem_handling_rules (NOT YET created)
+#   BAL-C5 (PQ-only not rejected for C11)-> problem_handling_rules (NOT YET created)
+# Do NOT claim BAL-C2 / BAL-C5 are executable until problem_handling_rules exist.
+schema_version: 1
+data_version: 1
+
+policy_rules:
+  - { policy_rule_id: BAL-C1, policy_id: balanced, kind: constraint, order_index: 1,
+      condition_rule_id: null,
+      rule_text: "A Tier-Recommended configuration must provide PQ key establishment." }
+  - { policy_rule_id: BAL-C2, policy_id: balanced, kind: constraint, order_index: 2,
+      condition_rule_id: null,
+      rule_text: "Inherent advisory problems cannot reject a configuration on their own." }
+  - { policy_rule_id: BAL-C3, policy_id: balanced, kind: constraint, order_index: 3,
+      condition_rule_id: null,
+      rule_text: "A measured compatibility-gate failure is a hard rejection." }
+  - { policy_rule_id: BAL-C4, policy_id: balanced, kind: constraint, order_index: 4,
+      condition_rule_id: null,
+      rule_text: "Classical remains baseline, not preferred while a viable PQ configuration exists." }
+  - { policy_rule_id: BAL-C5, policy_id: balanced, kind: constraint, order_index: 5,
+      condition_rule_id: null,
+      rule_text: "PQ-only is not rejected solely because C11 (no classical hedge) exists." }

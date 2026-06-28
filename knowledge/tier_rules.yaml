@@ -1,0 +1,10 @@
+# StarShield Knowledge Base — tier_rules (rank among VIABLE configs only)
+# No 'rejected' tier — rejection is eligibility_status, not a tier.
+# Each tier is a condition_rule (scope=tier) over policy/config signals.
+schema_version: 1
+data_version: 1
+
+tier_rules:
+  - { tier_rule_id: TR-REC, policy_id: balanced, tier: recommended, condition_rule_id: CR-TIER-RECOMMENDED, order_index: 1 }
+  - { tier_rule_id: TR-CON, policy_id: balanced, tier: conditional, condition_rule_id: CR-TIER-CONDITIONAL, order_index: 2 }
+  - { tier_rule_id: TR-BAS, policy_id: balanced, tier: baseline,    condition_rule_id: CR-TIER-BASELINE,    order_index: 3 }

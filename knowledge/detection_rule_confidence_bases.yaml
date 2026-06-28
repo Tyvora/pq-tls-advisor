@@ -1,0 +1,7 @@
+# StarShield Knowledge Base — detection_rule_confidence_bases
+# basis_type ∈ enums.yaml/confidence_basis.
+schema_version: 1
+data_version: 1
+
+detection_rule_confidence_bases:
+  - { rule_id: R-LARGE-CH, basis_type: heuristic_inference }

@@ -1,35 +1,3 @@
-"""
-Experiment: ClientHello Inflation & MTU Fragmentation
-Mitigation context: the standardised single hybrid group (X25519MLKEM768)
-
-Problem:
-  A Hybrid ClientHello carries a post-quantum key share (~1.1 KB) on top of the
-  classical one. Under a constrained MTU (1280 — minimum IPv6 / typical VPN) a
-  large ClientHello is split into more packets, raising loss/failure probability.
-
-What we measure, for Classical / PQ-Only / Hybrid (single group):
-  1. ClientHello size in bytes (parsed from `openssl s_client -msg`)
-  2. Empirical packet count per handshake at MTU=1500 vs 1280 (tcpdump on server)
-  3. Analytical segment count derived from the measured size (the reliable
-     fragmentation metric — see note below)
-
-Notes:
-  - We do NOT test a "multiple separate key shares" anti-pattern: OpenSSL sends
-    exactly one key_share (for its top group) and only lists the rest in
-    supported_groups, so it is not reproducible from the CLI.
-  - The empirical tcpdump `max_pkt_len` reflects GSO/TSO segment aggregation on
-    the virtual interface (values ~6-7 KB), NOT real on-wire packet size. Use
-    `est_segments` (analytical, deterministic from the ClientHello size) as the
-    trustworthy fragmentation indicator.
-
-Findings:
-  ClientHello ~379 B (Classical) vs ~1557 B (Hybrid) = ~4x inflation; the Hybrid
-  ClientHello needs 2 segments at MTU=1280 while Classical fits in 1.
-
-Run:
-  python lab/experiments/clienthello_and_mtu/single_hybrid_group.py
-"""
-
 import sys
 import math
 from pathlib import Path
@@ -81,6 +49,7 @@ def est_segments(ch_bytes: int, mtu: int) -> int:
 
 
 def measure_clienthello(group: str) -> dict:
+    """بتقيس حجم الكلاينت هلو لجروب معين وبتقيسو 5 مرات وبترجع الملخص"""
     sizes = []
     for _ in range(SIZE_REPEATS):
         s = clienthello_size(SERVER_NAME, group)
@@ -90,6 +59,7 @@ def measure_clienthello(group: str) -> dict:
 
 
 def measure_packets_at_mtu(group: str, mtu: int) -> dict:
+    """عدد البكجات الخاص بالهاند شيك"""
     set_mtu(SERVER_NAME, mtu)
     set_mtu("pq-lab-client", mtu)
 

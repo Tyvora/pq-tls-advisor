@@ -1,0 +1,15 @@
+# StarShield Knowledge Base — evidence -> claim links (empirical)
+# Evidence proves a CLAIM, not a whole core problem.
+# Deliberately NOT linked: EV-CERT-SIZE only to the DER claim (not CertVerify,
+# not the unsupported claim); EV-FAULT only to C13 (never to C2).
+schema_version: 1
+data_version: 1
+
+evidence_claim_links:
+  - { evidence_id: EV-CERT-SIZE, claim_id: CL-C4-DER-INFLATION }
+  - { evidence_id: EV-CH-MTU,    claim_id: CL-C14-LARGER-CH }
+  - { evidence_id: EV-CH-MTU,    claim_id: CL-C14-MULTI-SEGMENT }
+  # C13: no empirical evidence until the fault experiment runs (claim is future_hypothesis).
+  # ---- Batch 5 ----
+  - { evidence_id: EV-LATENCY, claim_id: CL-C5-RTT-DOMINATES }
+  - { evidence_id: EV-LOSS,    claim_id: CL-C7-LOSS-INCREASES }

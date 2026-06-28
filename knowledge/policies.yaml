@@ -1,0 +1,11 @@
+# StarShield Knowledge Base — policies (MVP ships Balanced only)
+schema_version: 1
+data_version: 1
+
+policies:
+  - policy_id: balanced
+    name: Balanced Migration
+    description: >-
+      Prefers a viable PQ-providing configuration that preserves compatibility and
+      a classical hedge during transition; rejects only on explicit, testable
+      conditions.

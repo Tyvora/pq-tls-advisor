@@ -1,0 +1,31 @@
+# StarShield Knowledge Base — problem ↔ problem relations
+# After Batch 5, C7/C6/C3 exist, so these are ordinary resolved FKs (no
+# forward_reference). relation_type ∈ {worsens, precondition, conflicts_with}.
+schema_version: 1
+data_version: 1
+
+problem_problem_relations:
+  - ppr_id: PPR-001
+    from_problem_id: C14
+    to_problem_id: C7
+    relation_type: worsens
+    note: "more packets may increase loss exposure; inferred, not independently isolated"
+  - ppr_id: PPR-002
+    from_problem_id: C3
+    to_problem_id: C4
+    relation_type: worsens
+    note: >-
+      A longer certificate chain increases the Certificate message size; if
+      certificates in the chain use PQ public keys or signatures, the
+      authentication-flight expansion may increase further. It does not increase
+      the number of TLS CertificateVerify messages (there is one from the server).
+  - ppr_id: PPR-003
+    from_problem_id: C4
+    to_problem_id: C6
+    relation_type: worsens
+    note: "large server authentication flight vs the QUIC 3x budget (QUIC future-scope)"
+  - ppr_id: PPR-004
+    from_problem_id: C4
+    to_problem_id: C7
+    relation_type: worsens
+    note: "larger flight -> more packets exposed to loss (inferred)"

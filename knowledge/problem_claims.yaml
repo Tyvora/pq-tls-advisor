@@ -1,0 +1,171 @@
+# StarShield Knowledge Base — problem_claims (batch 2: C2, C4, C13, C14)
+# Integrity: supported -> has evidence_claim_link OR reference_claim_link;
+#            unsupported -> evidence_level: none, no positive detectability;
+#            future_hypothesis -> never a Gate/Tier basis.
+# detectability is set ONLY on supported claims.
+schema_version: 1
+data_version: 1
+
+problem_claims:
+  # ---- C4 ----
+  - claim_id: CL-C4-DER-INFLATION
+    problem_id: C4
+    claim_status: supported
+    detectability: measured
+    evidence_level: direct
+    claim_text: PQ certificate DER was substantially larger than RSA (measured).
+  - claim_id: CL-C4-CERTVERIFY-SIZE
+    problem_id: C4
+    claim_status: supported
+    detectability: externally_verified
+    evidence_level: standards
+    claim_text: The CertificateVerify (ML-DSA) signature adds further flight bytes.
+  - claim_id: CL-C4-FULL-FLIGHT-ISOLATED
+    problem_id: C4
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: The full authentication flight was experimentally isolated.
+
+  # ---- C14 ----
+  - claim_id: CL-C14-LARGER-CH
+    problem_id: C14
+    claim_status: supported
+    detectability: measured
+    evidence_level: direct
+    claim_text: PQ/hybrid ClientHello was substantially larger than classical.
+  - claim_id: CL-C14-MULTI-SEGMENT
+    problem_id: C14
+    claim_status: supported
+    detectability: measured
+    evidence_level: direct
+    claim_text: The tested ClientHello required multiple TCP segments.
+  - claim_id: CL-C14-IP-FRAG
+    problem_id: C14
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: IP fragmentation occurred (no pcap evidence of IP fragments).
+  - claim_id: CL-C14-CAUSED-FAILURE
+    problem_id: C14
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: Multi-segment transmission caused a handshake failure.
+  - claim_id: CL-C14-HYBRID-SLOWER
+    problem_id: C14
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: Hybrid always has higher latency than classical.
+
+  # ---- C2 ---- (split: unknown-group intolerance is standards-supported;
+  #              large-key-share/size rejection is a hypothesis pending a literature ref)
+  - claim_id: CL-C2-UNKNOWN-GROUP-INTOLERANCE
+    problem_id: C2
+    claim_status: supported
+    detectability: inferred
+    evidence_level: standards
+    claim_text: >-
+      Implementations intolerant of unknown extension or group values can cause
+      compatibility failures.
+  - claim_id: CL-C2-LARGE-KEYSHARE-REJECTION
+    problem_id: C2
+    claim_status: future_hypothesis
+    evidence_level: none
+    claim_text: >-
+      A path component may reject a ClientHello because of a large key share.
+  - claim_id: CL-C2-EXPERIMENTALLY-CONFIRMED
+    problem_id: C2
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: This project experimentally confirmed middlebox key-share rejection.
+  - claim_id: CL-C2-SCANNER-ATTRIBUTES
+    problem_id: C2
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: The live scanner can attribute a real-world failure to C2 rather than C13.
+
+  # ---- C13 ---- (fault-injection experiment NOT YET executed -> future_hypothesis;
+  #               promote to supported/measured/fault_injection only after the
+  #               lab/results/.../clienthello_size_threshold.json file exists.)
+  - claim_id: CL-C13-THRESHOLD-FAILURE
+    problem_id: C13
+    claim_status: future_hypothesis
+    evidence_level: none
+    claim_text: >-
+      A configured total ClientHello size threshold is expected to make the
+      enlarged ClientHello fail while the classical one succeeds.
+  - claim_id: CL-C13-COMPONENT-IDENTIFIED
+    problem_id: C13
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: The live scanner can identify which component enforces the threshold.
+  - claim_id: CL-C13-REAL-WORLD-SIZE-BUG
+    problem_id: C13
+    claim_status: unsupported
+    evidence_level: none
+    claim_text: A real-world large-ClientHello failure is due to a size bug (C13) rather than middlebox rejection (C2).
+
+  # ======================= Batch 5 claims =======================
+  # ---- C1 (literature only; no lab) ----
+  - { claim_id: CL-C1-OSSIFICATION, problem_id: C1, claim_status: supported, detectability: inferred, evidence_level: literature,
+      claim_text: "Legacy middleboxes intolerant of TLS 1.3 structure can cause silent handshake failures, independent of PQ." }
+  - { claim_id: CL-C1-LAB-MEASURED, problem_id: C1, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield measured middlebox ossification rates." }
+  - { claim_id: CL-C1-G2-PROVES, problem_id: C1, claim_status: unsupported, evidence_level: none,
+      claim_text: "A generic G2 handshake failure proves C1 (structural ossification)." }
+
+  # ---- C3 (single self-signed cert in lab -> no chain-expansion evidence) ----
+  - { claim_id: CL-C3-CHAIN-EXPANSION, problem_id: C3, claim_status: supported, detectability: inferred, evidence_level: literature,
+      claim_text: "A long certificate chain and ancillary data inflate the Certificate message." }
+  - { claim_id: CL-C3-LAB-ISOLATED, problem_id: C3, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield experimentally isolated certificate chain-length effects." }
+  - { claim_id: CL-C3-CERTSIZE-PROVES, problem_id: C3, claim_status: unsupported, evidence_level: none,
+      claim_text: "The single-certificate DER measurement (EV-CERT-SIZE) proves chain expansion." }
+
+  # ---- C5 (lab-backed: handshake_latency) ----
+  - { claim_id: CL-C5-RTT-DOMINATES, problem_id: C5, claim_status: supported, detectability: measured, evidence_level: direct,
+      claim_text: "Higher RTT increased handshake time while differences between cipher modes were limited in the tested experiments." }
+  - { claim_id: CL-C5-PQ-NO-TIME, problem_id: C5, claim_status: unsupported, evidence_level: none,
+      claim_text: "PQ adds no handshake time." }
+  - { claim_id: CL-C5-GENERALIZES, problem_id: C5, claim_status: unsupported, evidence_level: none,
+      claim_text: "These latency results generalise beyond the tested environment." }
+
+  # ---- C6 (standards only; QUIC not tested, out of MVP) ----
+  - { claim_id: CL-C6-BUDGET, problem_id: C6, claim_status: supported, detectability: inherent, evidence_level: standards,
+      claim_text: "Before address validation, a QUIC server may send at most 3x the bytes received (RFC 9000)." }
+  - { claim_id: CL-C6-LAB, problem_id: C6, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield measured QUIC anti-amplification behaviour." }
+
+  # ---- C7 (lab-backed loss; size-amplification not isolated) ----
+  - { claim_id: CL-C7-LOSS-INCREASES, problem_id: C7, claim_status: supported, detectability: measured, evidence_level: direct,
+      claim_text: "Packet loss increased handshake time in the tested conditions." }
+  - { claim_id: CL-C7-PQ-AMPLIFIES, problem_id: C7, claim_status: unsupported, evidence_level: none,
+      claim_text: "The larger size of PQ flights independently amplified the impact of loss." }
+
+  # ---- C8 (no CPU measurements) ----
+  - { claim_id: CL-C8-COMPUTE-COST, problem_id: C8, claim_status: supported, detectability: inferred, evidence_level: literature,
+      claim_text: "PQ KEM operations add computational cost relative to classical key exchange." }
+  - { claim_id: CL-C8-ISOLATED, problem_id: C8, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield isolated and measured PQ computation cost (CPU / keygen / encapsulation)." }
+
+  # ---- C9 (inherent/standards; 0-RTT out of MVP) ----
+  - { claim_id: CL-C9-REPLAY-INHERENT, problem_id: C9, claim_status: supported, detectability: inherent, evidence_level: standards,
+      claim_text: "0-RTT early data lacks fresh key exchange and is replayable by design (RFC 8446 §8)." }
+  - { claim_id: CL-C9-LAB-DETECTS, problem_id: C9, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield detects actual 0-RTT replay attacks." }
+
+  # ---- C10 (advisory; literature/standards) ----
+  - { claim_id: CL-C10-COMBINER, problem_id: C10, claim_status: supported, detectability: inherent, evidence_level: standards,
+      claim_text: "Hybrid key exchange requires a sound combiner; standardized constructions address the composition concern." }
+  - { claim_id: CL-C10-LAB-PROVES, problem_id: C10, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield evaluated the cryptographic soundness of the hybrid combiner." }
+
+  # ---- C11 (inherent architectural; PQ-01 hedge aspect) ----
+  - { claim_id: CL-C11-NO-HEDGE, problem_id: C11, claim_status: supported, detectability: inherent, evidence_level: literature,
+      claim_text: "PQ-only configurations lack a classical cryptographic hedge by design." }
+  - { claim_id: CL-C11-PROVES-INSECURE, problem_id: C11, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield experimentally proved that PQ-only is insecure." }
+
+  # ---- C12 (literature/industry; contextual phrasing) ----
+  - { claim_id: CL-C12-MATURITY, problem_id: C12, claim_status: supported, detectability: inferred, evidence_level: literature,
+      claim_text: "PQ-TLS tooling and infrastructure readiness may vary by application, library, and deployment environment." }
+  - { claim_id: CL-C12-LAB-MEASURED, problem_id: C12, claim_status: unsupported, evidence_level: none,
+      claim_text: "StarShield measured ecosystem maturity." }

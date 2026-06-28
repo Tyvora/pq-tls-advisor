@@ -1,0 +1,28 @@
+# StarShield Knowledge Base — hard exclusion gates (order 1..4)
+# See design/CONFIGURATION_MATRIX.md §4.
+schema_version: 1
+data_version: 1
+
+gates:
+  - gate_id: G1
+    name: Capability
+    question: Does the lab stack support this configuration's KEX + authentication?
+    order_index: 1
+  - gate_id: G2
+    name: Execution
+    question: >-
+      Did the TLS 1.3 handshake complete? (Generic — a failure does NOT by itself
+      imply C1; the cause is unknown.)
+    order_index: 2
+  - gate_id: G3
+    name: Compatibility
+    question: >-
+      Did a reproducible ClientHello/cert failure occur (e.g. finding
+      suspected_large_clienthello_interference)? Failure ->
+      rejected_for_current_context; monitor_and_retest is a separate follow-up
+      action, not part of the rejection decision.
+    order_index: 3
+  - gate_id: G4
+    name: Policy / Security
+    question: Does the configuration violate an explicit Balanced-policy constraint?
+    order_index: 4

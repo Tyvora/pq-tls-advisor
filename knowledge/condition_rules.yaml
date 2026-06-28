@@ -1,0 +1,14 @@
+# StarShield Knowledge Base — condition_rules (generic rule engine)
+# Same engine serves detection / policy_pref / tier via rule_scope.
+schema_version: 1
+data_version: 1
+
+condition_rules:
+  - { rule_id: R-LARGE-CH,             rule_scope: detection,   enabled: true }
+  - { rule_id: CR-G3-COMPAT-FAILED,    rule_scope: gate,        enabled: true }
+  - { rule_id: CR-PQ-AUTH-NOT-REQUIRED, rule_scope: policy_pref, enabled: true }
+  - { rule_id: CR-TIER-RECOMMENDED,    rule_scope: tier,        enabled: true }
+  - { rule_id: CR-TIER-CONDITIONAL,    rule_scope: tier,        enabled: true }
+  - { rule_id: CR-TIER-BASELINE,       rule_scope: tier,        enabled: true }
+  - { rule_id: CR-HANDLE-ADVISORY,     rule_scope: handling,    enabled: true }
+  - { rule_id: CR-HANDLE-C14-PENALTY,  rule_scope: handling,    enabled: true }

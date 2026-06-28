@@ -1,0 +1,13 @@
+# StarShield Knowledge Base — rule_groups (logic grouping per condition_rule)
+schema_version: 1
+data_version: 1
+
+rule_groups:
+  - { group_id: G-RLCH-1,     rule_id: R-LARGE-CH,             logic: AND, parent_group_id: null }
+  - { group_id: G-G3-1,       rule_id: CR-G3-COMPAT-FAILED,    logic: AND, parent_group_id: null }
+  - { group_id: G-PQAUTH-1,   rule_id: CR-PQ-AUTH-NOT-REQUIRED, logic: AND, parent_group_id: null }
+  - { group_id: G-TIER-REC-1, rule_id: CR-TIER-RECOMMENDED,    logic: AND, parent_group_id: null }
+  - { group_id: G-TIER-CON-1, rule_id: CR-TIER-CONDITIONAL,    logic: AND, parent_group_id: null }
+  - { group_id: G-TIER-BAS-1, rule_id: CR-TIER-BASELINE,       logic: AND, parent_group_id: null }
+  - { group_id: G-HANDLE-ADV-1, rule_id: CR-HANDLE-ADVISORY,    logic: AND, parent_group_id: null }
+  - { group_id: G-HANDLE-C14-1, rule_id: CR-HANDLE-C14-PENALTY, logic: AND, parent_group_id: null }

@@ -54,6 +54,7 @@ RTT_PROFILES = [
 
 
 def run_profile(server_name: str, group: str, profile: dict) -> dict:
+    """بتاخذ اسم السيرفر ونوع الخوارزمية وزمن الدورة الواحده"""
     print(f"    RTT={profile['delay_ms']}ms")
     apply_netem(server_name, delay_ms=profile["delay_ms"], loss_percent=0)
 

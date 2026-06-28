@@ -1,0 +1,31 @@
+# StarShield Knowledge Base — empirical evidence (lab only)
+# kind ∈ {direct, fault_injection, indirect}. Standards/literature go to references.
+schema_version: 1
+data_version: 1
+
+evidence:
+  - evidence_id: EV-CERT-SIZE
+    kind: direct
+    headline: "Cert DER: RSA-2048 791 B -> ML-DSA-65 5520 B (7x); compression ~ -0.5% for PQ."
+    source_path: lab/results/summary/packet_loss/cert_compression.json
+
+  - evidence_id: EV-CH-MTU
+    kind: direct
+    headline: "ClientHello: Classical 379 B -> Hybrid/PQ ~1525-1557 B; 2 TCP segments @ MTU 1280."
+    source_path: lab/results/summary/clienthello_and_mtu/single_hybrid_group.json
+
+  # ---- Batch 5 evidence (existing lab result files) ----
+  - evidence_id: EV-LATENCY
+    kind: direct
+    headline: "Handshake time governed by RTT; modes near-identical (~212 ms @ 100 ms RTT)."
+    source_path: lab/results/summary/handshake_latency/session_resumption.json
+  - evidence_id: EV-LOSS
+    kind: direct
+    headline: "Handshake latency ~2.5x from 0% -> 5% packet loss (TCP retransmit driven)."
+    source_path: lab/results/summary/packet_loss/session_resumption.json
+
+# NOTE: the large-ClientHello-threshold fault is an MVP deliverable not yet
+# executed. It is NOT an evidence row (the evidence table holds existing results
+# only). It will be added here when lab/results/summary/fault_injection/
+# clienthello_size_threshold.json exists, at which point CL-C13-THRESHOLD-FAILURE
+# is promoted from future_hypothesis to supported.

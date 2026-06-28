@@ -1,0 +1,21 @@
+# StarShield Knowledge Base — signals (names used by condition_rules)
+# Prepared by the engine from experiment results or config attributes.
+# NOT measurements. value_type ∈ enums.yaml/value_type.
+schema_version: 1
+data_version: 1
+
+signals:
+  # --- detection signals (handshake observations) ---
+  - { signal_id: classical_handshake_success, value_type: boolean, description: "Classical ClientHello handshake completed." }
+  - { signal_id: large_handshake_success,      value_type: boolean, description: "Large (PQ/hybrid) ClientHello handshake completed." }
+  - { signal_id: compatibility_failure_reproduced, value_type: boolean, description: "A compatibility failure was reproduced across attempts (gate input, not a finding)." }
+  - { signal_id: large_clienthello_interference_finding_present, value_type: boolean, description: "The R-LARGE-CH finding was raised for this trial." }
+  # --- policy / ranking signals (config + policy state) ---
+  - { signal_id: configuration_viable,           value_type: boolean, description: "Config passed all hard gates (eligibility=viable)." }
+  - { signal_id: provides_pq_key_establishment,  value_type: boolean, description: "Config's KEX provides post-quantum key establishment." }
+  - { signal_id: requires_explicit_tradeoff,     value_type: boolean, description: "Config works only with a stated mitigation/tradeoff." }
+  - { signal_id: policy_pq_auth_required,        value_type: boolean, description: "Active policy mandates PQ authentication." }
+  - { signal_id: config_kex_class,               value_type: text,    description: "Config KEX class: classical/hybrid/pq_only." }
+  - { signal_id: config_auth_profile_id,         value_type: text,    description: "Config authentication profile id." }
+  - { signal_id: problem_applicable,             value_type: boolean, description: "The problem applies to this config per the applicability matrix." }
+  - { signal_id: clienthello_multisegment_observed, value_type: boolean, description: "ClientHello was observed spanning more than one TCP segment." }

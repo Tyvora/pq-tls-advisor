@@ -1,0 +1,140 @@
+# StarShield Knowledge Base — core problems (batch 2 subset: C2, C4, C13, C14)
+# NO problem_class (conditional via problem_handling_rules); NO detectability /
+# lab_coverage here (those live on problem_claims). See design/CORE_PROBLEMS.md.
+schema_version: 1
+data_version: 1
+
+core_problems:
+  - problem_id: C14
+    title: ClientHello Multi-Segment Expansion & Path-MTU Pressure
+    family_id: clienthello_size_transport
+    tls_location: ClientHello / key_share
+    root_cause: >-
+      Large PQ/hybrid key_share inflates the ClientHello beyond one TCP segment,
+      so the first flight spans multiple segments (observed over TCP; not
+      necessarily IP fragmentation).
+    display_summary: PQ/hybrid ClientHello spans multiple TCP segments.
+
+  - problem_id: C2
+    title: Large / Unknown Key-Share Rejection
+    family_id: middlebox_compatibility
+    tls_location: ClientHello / key_share
+    root_cause: >-
+      A middlebox or legacy endpoint drops/rejects the ClientHello because the
+      key_share is large or carries an unknown named group. Distinct from C1
+      (TLS 1.3 structure) and C13 (implementation size threshold).
+    display_summary: Path rejects large/unknown PQ key shares.
+
+  - problem_id: C13
+    title: Implementation-Specific ClientHello Size Threshold Failure
+    family_id: clienthello_size_transport
+    tls_location: ClientHello (receiving implementation size threshold)
+    root_cause: >-
+      A server/proxy implementation fails at a specific ClientHello size or byte
+      boundary (limited buffer/parser, legacy assumptions) — a bug, not an MTU
+      effect and not necessarily middlebox policy.
+    display_summary: Implementation fails past a ClientHello size boundary.
+
+  - problem_id: C4
+    title: PQ Authentication Flight Inflation
+    family_id: certificate_flight
+    tls_location: Server flight — Certificate and CertificateVerify
+    root_cause: >-
+      PQ public keys and signatures (e.g. ML-DSA) inflate the authentication
+      flight even with a short chain — affecting both the Certificate message and
+      the CertificateVerify handshake signature.
+    display_summary: ML-DSA keys/signatures inflate the authentication flight.
+
+  # ---- Batch 5 problems ----
+  - problem_id: C1
+    title: TLS 1.3 Structural Middlebox Ossification
+    family_id: middlebox_compatibility
+    tls_location: ClientHello / overall handshake structure
+    root_cause: >-
+      Legacy middleboxes assume TLS 1.2 structure (fixed version value,
+      ChangeCipherSpec, extension ordering); TLS 1.3's restructured handshake
+      causes silent drops, independent of PQ or key-share size.
+    display_summary: Legacy middleboxes break on TLS 1.3 structure itself.
+
+  - problem_id: C3
+    title: Certificate Chain & Ancillary Data Expansion
+    family_id: certificate_flight
+    tls_location: Server flight — Certificate message
+    root_cause: >-
+      A long X.509 chain, large extensions, and ancillary data (e.g. stapled
+      OCSP, SCTs) inflate the Certificate message, independent of certificate
+      algorithm.
+    display_summary: Chain length and ancillary data inflate the cert flight.
+
+  - problem_id: C5
+    title: Round-Trip-Dominated Full-Handshake Latency
+    family_id: latency_transport
+    tls_location: TLS 1.3 full handshake + underlying transport path
+    root_cause: >-
+      The full handshake requires a network exchange; on high-RTT paths the
+      round-trip cost dominates total handshake time rather than the cipher mode.
+    display_summary: Handshake time is governed by RTT, not the cipher mode.
+
+  - problem_id: C6
+    title: QUIC Pre-Validation Budget Pressure
+    family_id: latency_transport
+    tls_location: QUIC Initial / address-validation phase
+    root_cause: >-
+      Before address validation a QUIC server may send at most 3x the bytes
+      received (RFC 9000); a large server flight can exceed this budget and stall.
+    display_summary: QUIC 3x anti-amplification limit vs server flight size.
+
+  - problem_id: C7
+    title: Packet-Loss Handshake Latency Amplification
+    family_id: latency_transport
+    tls_location: Full handshake over the transport path under loss
+    root_cause: >-
+      Packet loss triggers TCP retransmission, inflating handshake completion
+      time; larger flights are expected to be more exposed (not independently
+      isolated).
+    display_summary: Loss inflates handshake time via retransmits.
+
+  - problem_id: C8
+    title: PQ Handshake Computation Cost
+    family_id: latency_transport
+    tls_location: Key derivation (compute), not the network path
+    root_cause: >-
+      PQ KEM operations (keygen / encapsulation / decapsulation) add CPU work
+      versus classical key exchange.
+    display_summary: PQ KEM operations add CPU work (not isolated here).
+
+  - problem_id: C9
+    title: 0-RTT Early-Data Replay Risk
+    family_id: security_advisory
+    tls_location: Session resumption / 0-RTT early data
+    root_cause: >-
+      0-RTT early data is encrypted from the PSK alone without a fresh key
+      exchange, so a recorded early-data flight can be replayed.
+    display_summary: 0-RTT early data is replayable by design.
+
+  - problem_id: C10
+    title: Hybrid Security-Composition Uncertainty
+    family_id: security_advisory
+    tls_location: Key derivation (hybrid combiner)
+    root_cause: >-
+      Combining classical and PQ key exchange must use a sound combiner; an
+      ad-hoc combination could weaken rather than strengthen security.
+    display_summary: Hybrid needs a sound combiner (design-assurance concern).
+
+  - problem_id: C11
+    title: PQ-Only No Classical Security Hedge
+    family_id: security_advisory
+    tls_location: Key exchange (architectural property)
+    root_cause: >-
+      A PQ-only key exchange removes the classical fallback, so confidentiality
+      rests solely on the PQ KEM's assumptions with no hedge during transition.
+    display_summary: PQ-only removes the classical cryptographic hedge.
+
+  - problem_id: C12
+    title: PQ Ecosystem & Operational Maturity
+    family_id: ecosystem
+    tls_location: Ecosystem / operations (not a wire event)
+    root_cause: >-
+      PQ-TLS tooling, libraries, drafts, and operational experience are still
+      maturing — uneven support, shifting drafts, portability gaps.
+    display_summary: PQ-TLS tooling and operational readiness still maturing.

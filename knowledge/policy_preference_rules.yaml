@@ -1,0 +1,31 @@
+# StarShield Knowledge Base — executable preference ordering (no CFG IDs)
+# Rules compare configuration DIMENSIONS, never config ids. This is the source of
+# the recommendation order; rule_text in policy_rules is display only.
+#
+# PRIORITY SEMANTICS (formal):
+#   - Overall order: eligibility FIRST, then tier, then preferences WITHIN a tier.
+#   - Lower priority number = higher precedence.
+#   - To order a pair of same-tier configs, apply preference rules in ascending
+#     priority. The FIRST rule that strictly orders the pair decides; lower-priority
+#     rules only break ties left by higher-priority ones.
+#   - Example: KEX rule (priority 20: hybrid > pq_only) is decided before the
+#     auth rule (priority 30: RSA > ML-DSA). So CFG-D (hybrid+ML-DSA) ranks ABOVE
+#     CFG-E (pq_only+RSA): the higher-priority KEX decision wins before auth applies.
+schema_version: 1
+data_version: 1
+
+policy_preference_rules:
+  - preference_rule_id: PP-BAL-HYBRID-OVER-PQONLY
+    policy_id: balanced
+    dimension: kex_class
+    preferred_value: hybrid
+    less_preferred_value: pq_only
+    priority: 20
+    condition_rule_id: null
+  - preference_rule_id: PP-BAL-CLASSICAL-AUTH-OVER-MLDSA
+    policy_id: balanced
+    dimension: auth_profile_id
+    preferred_value: RSA_2048
+    less_preferred_value: MLDSA_65
+    priority: 30
+    condition_rule_id: CR-PQ-AUTH-NOT-REQUIRED

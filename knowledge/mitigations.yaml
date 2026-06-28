@@ -1,0 +1,46 @@
+# StarShield Knowledge Base — mitigations (batch 2 subset for C2/C4/C13/C14)
+# Stable IDs retained for later batches. status uses machine-safe enum values.
+schema_version: 1
+data_version: 1
+
+mitigations:
+  - mitigation_id: M-SINGLE-HYBRID-GROUP
+    name: Single standardized hybrid group (X25519MLKEM768)
+    status: ietf_draft
+    citation: draft-ietf-tls-mlkem
+  - mitigation_id: M-AVOID-MULTIPLE-KEYSHARES
+    name: Avoid multiple speculative key shares in ClientHello
+    status: industry_practice
+    citation: Deployment guidance (Cloudflare/AWS)
+  - mitigation_id: M-PMTUD-MSS
+    name: Path MTU Discovery and TCP MSS tuning
+    status: industry_practice
+    citation: Operational practice
+  - mitigation_id: M-GREASE
+    name: GREASE for unknown extension values
+    status: rfc
+    citation: RFC 8701
+  - mitigation_id: M-STAGED-ROLLOUT
+    name: Staged rollout with telemetry-based failure detection
+    status: industry_practice
+    citation: Industry deployment practice
+  - mitigation_id: M-CONTROLLED-FALLBACK
+    name: Controlled fallback policy (no silent downgrade to classical)
+    status: industry_practice
+    citation: Industry deployment practice
+  - mitigation_id: M-CLIENTHELLO-PADDING
+    name: ClientHello Padding Extension
+    status: rfc
+    citation: RFC 7685
+  - mitigation_id: M-CLASSICAL-CERT-TRANSITION
+    name: Maintain classical (RSA/ECDSA) certificate during transition
+    status: industry_practice
+    citation: Industry deployment practice
+  - mitigation_id: M-CERTIFICATE-COMPRESSION
+    name: TLS Certificate Compression
+    status: rfc
+    citation: RFC 8879
+  - mitigation_id: M-CACHED-INFORMATION
+    name: TLS Cached Information Extension
+    status: rfc
+    citation: RFC 7924

@@ -1,0 +1,40 @@
+# StarShield Knowledge Base — rule_conditions (typed values; one comparison source)
+# Exactly one of {numeric_value, text_value, bool_value} OR comparison_signal_id;
+# operator=exists -> none. operator ∈ enums.yaml/rule_operator.
+schema_version: 1
+data_version: 1
+
+rule_conditions:
+  # R-LARGE-CH (detection): classical succeeds AND large fails
+  - { condition_id: RC-001, group_id: G-RLCH-1, signal_id: classical_handshake_success, operator: eq, bool_value: true }
+  - { condition_id: RC-002, group_id: G-RLCH-1, signal_id: large_handshake_success,     operator: eq, bool_value: false }
+
+  # CR-G3-COMPAT-FAILED (gate): the interference finding is present AND the failure
+  # is reproducible -> reject. Keeps detection (finding) separate from the gate decision.
+  - { condition_id: RC-013, group_id: G-G3-1, signal_id: large_clienthello_interference_finding_present, operator: eq, bool_value: true }
+  - { condition_id: RC-012, group_id: G-G3-1, signal_id: compatibility_failure_reproduced,            operator: eq, bool_value: true }
+
+  # CR-PQ-AUTH-NOT-REQUIRED (policy_pref)
+  - { condition_id: RC-003, group_id: G-PQAUTH-1, signal_id: policy_pq_auth_required, operator: eq, bool_value: false }
+
+  # CR-TIER-RECOMMENDED
+  - { condition_id: RC-004, group_id: G-TIER-REC-1, signal_id: configuration_viable,          operator: eq, bool_value: true }
+  - { condition_id: RC-005, group_id: G-TIER-REC-1, signal_id: provides_pq_key_establishment, operator: eq, bool_value: true }
+  - { condition_id: RC-006, group_id: G-TIER-REC-1, signal_id: requires_explicit_tradeoff,    operator: eq, bool_value: false }
+
+  # CR-TIER-CONDITIONAL (PQ + tradeoff -> mutually exclusive with Baseline, which is no-PQ)
+  - { condition_id: RC-007, group_id: G-TIER-CON-1, signal_id: configuration_viable,          operator: eq, bool_value: true }
+  - { condition_id: RC-011, group_id: G-TIER-CON-1, signal_id: provides_pq_key_establishment, operator: eq, bool_value: true }
+  - { condition_id: RC-008, group_id: G-TIER-CON-1, signal_id: requires_explicit_tradeoff,    operator: eq, bool_value: true }
+
+  # CR-TIER-BASELINE
+  - { condition_id: RC-009, group_id: G-TIER-BAS-1, signal_id: configuration_viable,          operator: eq, bool_value: true }
+  - { condition_id: RC-010, group_id: G-TIER-BAS-1, signal_id: provides_pq_key_establishment, operator: eq, bool_value: false }
+
+  # CR-HANDLE-ADVISORY: advisory problems advise (never reject) when applicable
+  - { condition_id: RC-014, group_id: G-HANDLE-ADV-1, signal_id: problem_applicable,     operator: eq, bool_value: true }
+  # CR-HANDLE-C14-PENALTY: C14 is a penalty only when multi-segment expansion is
+  # actually OBSERVED and the handshake still succeeded (success alone proves nothing).
+  - { condition_id: RC-015, group_id: G-HANDLE-C14-1, signal_id: problem_applicable,               operator: eq, bool_value: true }
+  - { condition_id: RC-016, group_id: G-HANDLE-C14-1, signal_id: clienthello_multisegment_observed, operator: eq, bool_value: true }
+  - { condition_id: RC-017, group_id: G-HANDLE-C14-1, signal_id: large_handshake_success,           operator: eq, bool_value: true }

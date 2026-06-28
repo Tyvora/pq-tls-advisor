@@ -1,0 +1,181 @@
+# StarShield Knowledge Base — controlled vocabularies (enums)
+# Source of truth for values the validator (build_kb.py) checks against.
+# See design/KNOWLEDGE_BASE_SCHEMA.md.
+schema_version: 1
+data_version: 1
+
+# NOTE: there is no `problem_class` enum — classification is conditional
+# (problem_handling_rules), never a fixed attribute on a problem.
+# NOTE: there is no `requirement_type` enum — requirements are four typed tables
+# (mitigation_capability/transport/connection_state/mitigation_requirements).
+
+detectability:
+  - measured
+  - inferred
+  - inherent
+  - externally_verified
+  - not_assessable
+
+evidence_level:
+  - direct
+  - fault_injection
+  - indirect
+  - standards
+  - literature
+  - none
+
+evidence_kind:                 # empirical only; standards/literature go to references
+  - direct
+  - fault_injection
+  - indirect
+
+claim_status:
+  - supported
+  - unsupported
+  - future_hypothesis
+
+# Machine-safe values. Display labels (e.g. "IETF Draft", "Research / Draft")
+# live in the UI layer, not here.
+mitigation_status:
+  - rfc
+  - ietf_draft
+  - industry_practice
+  - research_draft
+  - research_proposal
+  - research_industry_practice
+
+problem_mitigation_relation_type:   # reads "mitigation <type> problem"
+  - mitigates
+  - conditionally_mitigates
+  - reduces_impact
+  - detects
+  - provides_assurance
+  - prevents_future_occurrence
+  - introduces
+  - worsens
+  - conflicts_with
+  # 'requires' intentionally absent -> mitigation_*_requirements tables
+
+problem_problem_relation_type:
+  - worsens
+  - precondition
+  - conflicts_with
+
+source_aspect:
+  - whole
+  - rejection_aspect
+  - hedge_aspect
+  - rtt_aspect          # PQ-07 RTT part -> C5 (satellite part reclassified to a network profile)
+
+applicability:
+  - applies
+  - minimal
+  - na
+  - not_evaluated
+
+resumption_policy:
+  - optional
+  - disabled
+  - required
+
+value_type:
+  - numeric
+  - text
+  - boolean
+
+rule_scope:
+  - detection
+  - applicability
+  - handling
+  - tier
+  - policy_pref
+  - gate
+
+# Authored/storable value only. 'no_change' is a RUNTIME-only result produced by
+# gate_decision(); it is NOT a storable gate_rules.eligibility_effect value.
+eligibility_effect:
+  - reject
+
+reference_kind:
+  - standards
+  - literature
+  - industry_documentation
+
+rule_group_logic:
+  - AND
+  - OR
+
+rule_operator:
+  - eq
+  - ne
+  - gt
+  - gte
+  - lt
+  - lte
+  - exists
+
+candidate_cause_role:
+  - candidate
+  - ground_truth_validated
+
+handling_effect:
+  - exclude
+  - penalize
+  - advise
+  - ignore
+
+policy_rule_kind:
+  - constraint
+
+gate_status:
+  - passed
+  - failed
+  - not_run
+  - not_applicable
+  - error
+
+eligibility_status:
+  - viable
+  - rejected
+
+tier:
+  - recommended
+  - conditional
+  - baseline
+  # NULL when eligibility_status = rejected
+
+assessment_status:
+  - pending
+  - running
+  - completed
+  - failed
+
+connection_state:
+  - full
+  - resumed
+
+kex_class:
+  - classical
+  - hybrid
+  - pq_only
+
+auth_role:
+  - baseline
+  - stress_variant
+
+confidence_level:
+  - high
+  - medium
+  - low
+
+confidence_basis:
+  - direct_measurement
+  - controlled_lab_evidence
+  - standards_reference
+  - heuristic_inference
+
+capability_type:
+  - kex_algorithm
+  - auth_algorithm
+  - tls_feature
+  - transport_feature

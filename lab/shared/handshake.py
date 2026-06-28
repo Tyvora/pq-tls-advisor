@@ -26,7 +26,7 @@ import re
 
 from .docker_helpers import client_exec, handshake_succeeded, SERVER_PORT
 
-SESSION_FILE = "/tmp/pq_lab_session.pem"
+SESSION_FILE = "/tmp/pq_lab_session.pem" #تخزين سيشن من اتصال سابق
 
 
 def _client_cmd(server: str, group: str,
@@ -34,6 +34,8 @@ def _client_cmd(server: str, group: str,
                 msg: bool = False) -> str:
     # printf a tiny GET so the -www server replies and sends the TLS 1.3
     # session ticket (needed for -sess_out to actually capture a session).
+    #printf 'GET / HTTP/1.0\r\n\r\n' | openssl s_client -connect server:4433 -groups group -ign_eof
+    #يعني هي ما بتنفذ بس بتبني امر موجة الاوامر الي بدنا نشلغو
     parts = [
         "printf 'GET / HTTP/1.0\\r\\n\\r\\n' |",
         "openssl s_client",

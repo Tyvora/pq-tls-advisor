@@ -1,0 +1,19 @@
+# StarShield Knowledge Base — reference -> claim links (standards/literature)
+# C4 CertificateVerify claim rests on a standards reference (FIPS 204), NOT lab
+# evidence. C2 failure-shape claim rests on literature, NOT fault-injection.
+schema_version: 1
+data_version: 1
+
+reference_claim_links:
+  - { ref_id: REF-FIPS204, claim_id: CL-C4-CERTVERIFY-SIZE }
+  # RFC 8701 supports ONLY the unknown-group intolerance claim, not size rejection.
+  - { ref_id: REF-RFC8701, claim_id: CL-C2-UNKNOWN-GROUP-INTOLERANCE }
+  # ---- Batch 5 ----
+  - { ref_id: REF-RFC8446,   claim_id: CL-C1-OSSIFICATION }
+  - { ref_id: REF-RFC8879,   claim_id: CL-C3-CHAIN-EXPANSION }
+  - { ref_id: REF-RFC9000,   claim_id: CL-C6-BUDGET }
+  - { ref_id: REF-FIPS203,   claim_id: CL-C8-COMPUTE-COST }
+  - { ref_id: REF-RFC8446,   claim_id: CL-C9-REPLAY-INHERENT }
+  - { ref_id: REF-IETF-MLKEM, claim_id: CL-C10-COMBINER }
+  - { ref_id: REF-IETF-MLKEM, claim_id: CL-C11-NO-HEDGE }
+  - { ref_id: REF-NIST-PQC,  claim_id: CL-C12-MATURITY }

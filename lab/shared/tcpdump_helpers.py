@@ -56,3 +56,13 @@ def count_packets(server_name: str, capture_file: str = "/tmp/cap.pcap") -> int:
         return int(res.stdout.strip())
     except ValueError:
         return 0
+
+"""
+start_capture يبدأ مراقبة الحزم.
+
+stop_capture يوقف المراقبة.
+
+read_packet_lengths يقرأ أحجام الحزم.
+
+count_packets يعدّ عدد الحزم.
+"""

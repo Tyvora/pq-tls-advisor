@@ -6,6 +6,7 @@ import math
 
 
 def compute_stats(values: list[float]) -> dict:
+    """المتوسط، الوسيط، أقل قيمة، أعلى قيمة، والانحراف المعياري."""
     if not values:
         return {
             "count":    0,
@@ -35,6 +36,7 @@ def compute_stats(values: list[float]) -> dict:
 
 
 def compute_full_stats(values: list[float], failures: int = 0) -> dict:
+    """عدد الفشل والنسبة تاعتو"""
     total = len(values) + failures
     stats = compute_stats(values)
     stats["failures"]     = failures

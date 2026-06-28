@@ -8,6 +8,16 @@ Design notes:
     the persistent TLS session file that real resumption needs. Bulk latency
     timing is done by `openssl s_time` inside this container (see handshake.py),
     not by per-handshake exec.
+
+    أولًا نفحص أن Docker والصور موجودة.
+    ثانيًا ننشئ شبكة Docker خاصة.
+    ثالثًا ننشئ volume للشهادات.
+    رابعًا نولّد الشهادات.
+    خامسًا نشغّل server container.
+    سادسًا نشغّل client container.
+    سابعًا نطبّق شروط الشبكة إذا التجربة تحتاج.
+    ثامنًا ننفذ handshake ونقيس.
+    تاسعًا نكتب النتائج.    عاشرًا ننظف كل شيء.
 """
 
 import subprocess
@@ -25,25 +35,28 @@ CLIENT_NAME = "pq-lab-client"
 
 
 def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
+    """run cmd"""
     return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
 
 
 def docker(*args, **kwargs) -> subprocess.CompletedProcess:
+    """run docer command in cmd using run"""
     return run(["docker", *args], **kwargs)
 
 
 # ── Prerequisites ─────────────────────────────────────────────────────────────
 
 def check_prerequisites():
-    if run(["docker", "info"]).returncode != 0:
+    """التاكد من البيئة والصور الخاصة بالحاويات"""
+    if run(["docker", "info"]).returncode != 0: #نتاكد انو الدوكر شغال
         print("ERROR: Docker is not running.")
         sys.exit(1)
     # Base OQS image must be present (it is large; user pulls it once).
-    if docker("image", "inspect", BASE_IMAGE).returncode != 0:
+    if docker("image", "inspect", BASE_IMAGE).returncode != 0: #التاكد ان الصورة الاساسية موجوده
         print(f"ERROR: Base image '{BASE_IMAGE}' not found. Run: docker pull {BASE_IMAGE}")
         sys.exit(1)
     # Build our derived image (adds tc/tcpdump) on first run.
-    if docker("image", "inspect", IMAGE).returncode != 0:
+    if docker("image", "inspect", IMAGE).returncode != 0: # الصورة الي احنا عملناها موجوده ولا لا
         print(f"  Building lab image '{IMAGE}' (adds iproute2 + tcpdump)...")
         result = docker("build", "-t", IMAGE, str(DOCKER_DIR))
         if result.returncode != 0:
@@ -56,6 +69,7 @@ def check_prerequisites():
 # ── Network ───────────────────────────────────────────────────────────────────
 
 def create_network():
+    """انشاء شبكة داخلية عشان نحط فيها كونتينر السيرفر والعميل عشان يقدرو يتواصلو مع بعض"""
     docker("network", "rm", NETWORK)
     result = docker("network", "create", NETWORK)
     if result.returncode != 0:
@@ -64,6 +78,7 @@ def create_network():
 
 
 def remove_network():
+    """حذف هاي الشبكة"""
     docker("network", "rm", NETWORK)
 
 
@@ -80,7 +95,10 @@ CERT_TYPES = {
 
 def generate_cert(cert_type: str, sig_alg: str) -> bool:
     """Generate a self-signed cert of the given type into /certs/<cert_type>/.
-    Returns True on success (so callers can probe which PQ algs are supported)."""
+    Returns True on success (so callers can probe which PQ algs are supported).
+    cert_type: اسم نوع الشهادة أو المجلد الذي ستُحفظ فيه. مثل rsa أو mldsa65.
+    sig_alg: خوارزمية التوقيع المستخدمة لإنشاء الشهادة. مثل rsa:2048 أو MLDSA65.
+    """
     result = docker(
         "run", "--rm",
         "-v", f"{CERT_VOLUME}:/certs",
@@ -96,6 +114,11 @@ def generate_cert(cert_type: str, sig_alg: str) -> bool:
 
 
 def init_cert_volume():
+    """حفظ ملفات الشهادة والمفتاح عشان الكونتيرنات يقدرو يقراو الملفات منو بدون
+      ما يكون مربوط بكونتينر معين اذا نحضف تنحذف الملفات
+      cert.pem = شهادة السيرفر.
+      key.pem = المفتاح الخاص للسيرفر.
+"""
     docker("volume", "rm", "-f", CERT_VOLUME)
     docker("volume", "create", CERT_VOLUME)
 
@@ -109,12 +132,14 @@ def generate_certs():
 
 
 def remove_certs():
+    # تحذف الفوليم الي مخزن فيه ملفات الشهادات والمفاتيح
     docker("volume", "rm", "-f", CERT_VOLUME)
 
 
 # ── Server ────────────────────────────────────────────────────────────────────
 
 def start_server(name: str, group: str, cert_type: str = "rsa", extra_args: list[str] = None) -> bool:
+    """هذه الدالة تشغّل الخادم داخل دوكر. نحدد له: اسم الخادم، الخوارزمية التي سيقبلها، ونوع الشهادة التي سيستخدمها."""
     docker("rm", "-f", name)
     cmd = [
         "run", "-d",

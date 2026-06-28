@@ -1,0 +1,17 @@
+# StarShield Knowledge Base — gate_rules (executable gate decisions)
+# A gate_rule binds a gate to a condition_rule and an eligibility effect.
+# Distinct from detection: R-LARGE-CH produces a *finding*; CR-G3-COMPAT-FAILED
+# (gate scope) decides *rejection* only when the failure is reproducible.
+# next_action (monitor & retest) is separate from the rejection decision.
+schema_version: 1
+data_version: 1
+
+gate_rules:
+  - gate_rule_id: GR-G3-COMPAT
+    gate_id: G3
+    condition_rule_id: CR-G3-COMPAT-FAILED
+    on_true_status: failed      # condition true (failure reproduced) -> gate failed
+    on_false_status: passed     # condition false -> gate passed
+    eligibility_effect: reject  # effect of a failed gate on eligibility
+    rejection_reason_code: compatibility_gate_failed
+    next_action: monitor_and_retest_after_remediation

@@ -1,0 +1,8 @@
+# StarShield Knowledge Base — detection_rule_actions (what a detection rule emits)
+schema_version: 1
+data_version: 1
+
+detection_rule_actions:
+  - rule_id: R-LARGE-CH
+    finding_type: suspected_large_clienthello_interference
+    default_confidence: medium

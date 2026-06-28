@@ -1,0 +1,15 @@
+# StarShield Knowledge Base — problem_handling_rules (conditional classification)
+# Replaces a fixed problem_class. effect in {exclude, penalize, advise, ignore}.
+# These execute BAL-C2 (advisories never reject) and BAL-C5 (C11 never rejects
+# PQ-only alone). Exclusion of C2/C13/C14-on-failure is handled by gate_rules, not here.
+schema_version: 1
+data_version: 1
+
+problem_handling_rules:
+  # Advisory problems -> advise (never reject) when applicable to the config.
+  - { handling_rule_id: PH-C9-ADVISE,  problem_id: C9,  policy_id: balanced, condition_rule_id: CR-HANDLE-ADVISORY, effect: advise, priority: 10, reason_template: "0-RTT early-data replay risk (if 0-RTT is enabled)." }
+  - { handling_rule_id: PH-C10-ADVISE, problem_id: C10, policy_id: balanced, condition_rule_id: CR-HANDLE-ADVISORY, effect: advise, priority: 10, reason_template: "Hybrid security-composition: use a standardized combiner." }
+  - { handling_rule_id: PH-C11-ADVISE, problem_id: C11, policy_id: balanced, condition_rule_id: CR-HANDLE-ADVISORY, effect: advise, priority: 10, reason_template: "PQ-only has no classical hedge (advisory; does NOT reject)." }
+  - { handling_rule_id: PH-C12-ADVISE, problem_id: C12, policy_id: balanced, condition_rule_id: CR-HANDLE-ADVISORY, effect: advise, priority: 10, reason_template: "PQ ecosystem/operational maturity varies by environment." }
+  # C14 with a successful connection -> penalize (needs a mitigation), never auto-reject.
+  - { handling_rule_id: PH-C14-PENALIZE, problem_id: C14, policy_id: balanced, condition_rule_id: CR-HANDLE-C14-PENALTY, effect: penalize, priority: 20, reason_template: "ClientHello multi-segment expansion (mitigate with single hybrid group / MSS tuning)." }

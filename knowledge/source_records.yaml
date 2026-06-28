@@ -1,0 +1,51 @@
+# StarShield Knowledge Base — original mode-specific records (the 22)
+# Batch 2 subset: the sources behind C4, C14, C2, C13.
+# citation → literature_review/outputs/problems_matrix.json
+schema_version: 1
+data_version: 1
+
+source_records:
+  - source_id: HYB-01
+    original_title: ClientHello Inflation and MTU Fragmentation
+    deployment_mode: Hybrid TLS 1.3
+    citation: literature_review/outputs/problems_matrix.json
+  - source_id: HYB-02
+    original_title: Middlebox Rejection of Large Key Shares
+    deployment_mode: Hybrid TLS 1.3
+    citation: literature_review/outputs/problems_matrix.json
+  - source_id: PQ-01
+    original_title: Compatibility Failure with Legacy Infrastructure
+    deployment_mode: PQ-Only TLS 1.3
+    citation: literature_review/outputs/problems_matrix.json
+  - source_id: HYB-07
+    original_title: PQ Certificate Authentication Inflation
+    deployment_mode: Hybrid TLS 1.3
+    citation: literature_review/outputs/problems_matrix.json
+  - source_id: PQ-04
+    original_title: PQ Certificate Authentication Bloat
+    deployment_mode: PQ-Only TLS 1.3
+    citation: literature_review/outputs/problems_matrix.json
+  - source_id: CLS-03
+    original_title: ClientHello Size Sensitivity
+    deployment_mode: Classical TLS 1.3
+    citation: literature_review/outputs/problems_matrix.json
+  # ---- Batch 5 sources ----
+  - { source_id: CLS-01, original_title: Middlebox Incompatibility,                deployment_mode: Classical TLS 1.3, citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: CLS-02, original_title: Large Certificate Chains,                 deployment_mode: Classical TLS 1.3, citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: CLS-04, original_title: Full-Handshake Latency,                   deployment_mode: Classical TLS 1.3, citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: CLS-05, original_title: 0-RTT Replay Attack Risk,                 deployment_mode: Classical TLS 1.3, citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: CLS-06, original_title: QUIC Anti-Amplification Pressure,         deployment_mode: Classical TLS 1.3, citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: HYB-03, original_title: Increased Handshake Computation,          deployment_mode: Hybrid TLS 1.3,    citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: HYB-04, original_title: Packet Loss Sensitivity,                  deployment_mode: Hybrid TLS 1.3,    citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: HYB-05, original_title: QUIC Anti-Amplification Pressure,         deployment_mode: Hybrid TLS 1.3,    citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: HYB-06, original_title: Security Composition Uncertainty,         deployment_mode: Hybrid TLS 1.3,    citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: HYB-08, original_title: High-RTT and Mobile Network Latency,      deployment_mode: Hybrid TLS 1.3,    citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: PQ-02,  original_title: No Classical Security Hedge,              deployment_mode: PQ-Only TLS 1.3,   citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: PQ-05,  original_title: Extreme QUIC Anti-Amplification Pressure, deployment_mode: PQ-Only TLS 1.3,   citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: PQ-06,  original_title: High Packet Loss Degradation,            deployment_mode: PQ-Only TLS 1.3,   citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: PQ-07,  original_title: Satellite and High-Latency Link Degradation, deployment_mode: PQ-Only TLS 1.3, citation: literature_review/outputs/problems_matrix.json }
+  - { source_id: PQ-08,  original_title: Operational and Ecosystem Immaturity,    deployment_mode: PQ-Only TLS 1.3,   citation: literature_review/outputs/problems_matrix.json }
+  # PQ-03 is RECLASSIFIED (KEM vs NIKE -> Protocol Design Background, see
+  # design/CORE_PROBLEMS.md §1.3). It exists as a source record but is intentionally
+  # NOT mapped to any core problem in core_problem_sources.
+  - { source_id: PQ-03,  original_title: KEM vs NIKE Protocol Mismatch,           deployment_mode: PQ-Only TLS 1.3,   citation: literature_review/outputs/problems_matrix.json }
