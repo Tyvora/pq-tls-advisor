@@ -95,8 +95,9 @@ def test_case4_balanced_ranking():
 
 def test_case5_handling_advisory_and_penalty():
     conn = _build_partial_db()
-    # C11 (no hedge) -> advise, NEVER exclude (BAL-C5): PQ-only is not rejected for C11 alone
-    assert kb.handling_effect(conn, "C11", "balanced", {"problem_applicable": True}) == "advise"
+    # C11 (no hedge) -> light PENALTY (conditional, ranks below hybrid), NEVER exclude
+    # (BAL-C5): PQ-only is penalized but not rejected for C11 alone.
+    assert kb.handling_effect(conn, "C11", "balanced", {"problem_applicable": True}) == "penalize"
     for adv in ("C9", "C10", "C12"):
         assert kb.handling_effect(conn, adv, "balanced", {"problem_applicable": True}) == "advise"
     # none of the advisories may be 'exclude'

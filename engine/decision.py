@@ -135,6 +135,43 @@ def _c14_effect(kex_class, ch_bytes, mtu, loss):
     return "advise", None                       # multi-segment but benign at standard MTU
 
 
+def _influence(pid, effect):
+    """How this evidence influenced the decision:
+       ranking            -> changed which config wins (hits some configs more)
+       severity           -> environment-wide; raises urgency, not the config choice
+       explanation_only   -> shown for transparency."""
+    if pid in ("C5", "C7"):
+        return "severity"                       # RTT/loss are mode-agnostic (measured near-identical)
+    if pid == "C14":
+        return "ranking" if effect == "penalize" else "severity"
+    if pid == "C1":
+        return "severity"                       # structural; affects all configs equally
+    if effect in ("exclude", "penalize"):
+        return "ranking"                        # C2/C13/C4/C11 differentiate configs
+    return "explanation_only"
+
+
+def _environment(context):
+    """Environment-wide notes + which mitigations to prioritise. These raise
+    severity / mitigation priority; they do NOT re-rank configs (RTT/loss hit all
+    modes equally — our measurement showed near-identical handshake times)."""
+    mtu, rtt, loss = context.get("mtu", 1500), context.get("rtt_ms", 50), context.get("loss_pct", 0)
+    banners, prio = [], []
+    if rtt >= 200:
+        banners.append({"kind": "latency", "basis": "measured",
+                        "text": f"بيئة عالية التأخّر (RTT {rtt}ms): التأخّر محكوم بالشبكة لكل الأنماط — الأولوية لاستئناف الجلسة وإنهاء الحافة (Edge)."})
+        prio += ["M-SESSION-RESUMPTION", "M-0RTT-EARLY-DATA", "M-EDGE-TERMINATION"]
+    if loss >= 3:
+        banners.append({"kind": "loss", "basis": "measured",
+                        "text": f"بيئة عالية الفقدان ({loss}%): الأولوية لضغط الشهادة وضبط IW10 والاستئناف."})
+        prio += ["M-CERTIFICATE-COMPRESSION", "M-TCP-IW10", "M-SESSION-RESUMPTION"]
+    if mtu < 1500:
+        banners.append({"kind": "mtu", "basis": "measured",
+                        "text": f"MTU مقيّد ({mtu}): الأولوية لتقليل حجم ClientHello (مجموعة هجينة موحّدة، ضبط MSS، ضغط الشهادة)."})
+        prio += ["M-SINGLE-HYBRID-GROUP", "M-PMTUD-MSS", "M-AVOID-MULTIPLE-KEYSHARES", "M-CERTIFICATE-COMPRESSION"]
+    return {"banners": banners, "priority_mitigations": list(dict.fromkeys(prio))}
+
+
 def _build_state(kex_class, mb, fallback_enabled):
     mb = mb or {}
     return {
@@ -153,7 +190,7 @@ def assess_config(conn, cfg, context, ch_map, caps):
         "SELECT k.kex_class FROM configurations c JOIN kex_profiles k "
         "ON c.kex_profile_id=k.kex_profile_id WHERE c.config_id=?", (cfg["config_id"],)).fetchone()[0]
     ch_bytes = ch_map.get(kex_class, ch_map["classical"])
-    mtu, loss = context.get("mtu", 1500), context.get("loss_pct", 0)
+    mtu, loss, rtt = context.get("mtu", 1500), context.get("loss_pct", 0), context.get("rtt_ms", 50)
     mb = context.get("middlebox") if context.get("middlebox", {}).get("present") else {}
     state = _build_state(kex_class, mb, context.get("fallback"))
 
@@ -164,13 +201,17 @@ def assess_config(conn, cfg, context, ch_map, caps):
 
     problems, excluded, penalties, advisories, weight = [], False, [], [], 0
     for pid, title in probs:
-        if pid == "C14":                                   # graded by evaluation context, not KB binary rule
+        if pid == "C14":                                   # size x MTU: graded by evaluation context
             effect, sev = _c14_effect(kex_class, ch_bytes, mtu, loss)
+        elif pid == "C5":                                  # RTT latency: environment-wide severity, not ranking
+            effect, sev = ("advise", "high") if rtt >= 200 else (None, None)
+        elif pid == "C7":                                  # packet loss: environment-wide severity
+            effect, sev = (("advise", "high" if loss >= 3 else "med")) if loss > 0 else (None, None)
         else:
             effect, sev = R.handling_effect(conn, pid, "balanced", state), None
         kind, badge = _badge_for_problem(conn, pid)
         problems.append({"id": pid, "title": title, "effect": effect, "severity": sev,
-                         "provenance": kind, "badge": badge})
+                         "provenance": kind, "badge": badge, "influence": _influence(pid, effect)})
         if effect == "exclude":
             excluded = True
         elif effect == "penalize":
@@ -232,6 +273,7 @@ def recommend(context=None):
         "context": context,
         "recommended": recommended["config_id"] if recommended else None,
         "verdict": verdict,
+        "environment": _environment(context),
         "configurations": assessed,
         "assumptions": [
             "Advisor reasons over our knowledge base; it does NOT live-scan (future work).",

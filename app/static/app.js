@@ -24,7 +24,8 @@ const ASSUMPTIONS_AR = [
   'تأثيرات الـmiddlebox مبنية على تصريحك + المعايير، لا على قياسنا.',
   'المُختبَر تجريبياً: C4/C5/C7/C14 فقط؛ الباقي معايير / متأصّل.'];
 
-let LAST = null;
+const INFLUENCE_AR = {ranking:'يؤثّر على الترتيب', severity:'شدّة البيئة', explanation_only:'إيضاح', mitigation_priority:'أولوية حل'};
+let LAST = null, PRIORITY = new Set();
 const tierAr = (t) => TIER_AR[t] || t || 'غير متاح';
 function provBadge(kind, _label){ return `<span class="badge b-${kind}">${PROV_ICON[kind]||'•'} ${PROV_AR[kind]||kind}</span>`; }
 
@@ -85,6 +86,15 @@ function render(r, selectedId){
       <div class="muted" style="margin-inline-start:auto">السياسة: <b>Balanced</b></div></div>
       <div class="verdict ${VCLASS[VKEY]}">${VTEXT[VKEY]}</div></div>`;
 
+  // environment banners (raise severity / mitigation priority, not config ranking)
+  const env = r.environment || {banners:[], priority_mitigations:[]};
+  PRIORITY = new Set(env.priority_mitigations);
+  if (env.banners.length){
+    html += `<div class="card"><h2>ملاحظات البيئة</h2>`;
+    env.banners.forEach(b => html += `<div class="banner"><span class="bi">⚑</span><span>${b.text}</span></div>`);
+    html += `<div class="muted">هذه ترفع شدّة التحذير وأولوية الحلول — لا تغيّر التكوين المختار (RTT/الفقدان يؤثّران على كل الأنماط بالتساوي).</div></div>`;
+  }
+
   html += `<div class="card"><h2>ليش هذا &mdash; وليش ليس الباقي</h2>`;
   r.configurations.forEach(a => {
     const cls = a.config_id===r.recommended ? 'win' : (a.excluded ? 'exc' : '');
@@ -115,15 +125,18 @@ function renderDetail(a){
   if(!a.problems.length) h += `<div class="muted">لا مشاكل منطبقة.</div>`;
   a.problems.forEach(p => {
     const eff = p.effect ? `<span class="eff ${p.effect}">${EFF_AR[p.effect]||p.effect}</span>` : '';
-    h += `<div class="prob"><b>${p.id}</b> ${provBadge(p.provenance)} <span>${PROB_AR[p.id]||p.title}</span> <span style="margin-inline-start:auto">${eff}</span></div>`;
+    const infl = `<span class="infl ${p.influence}">${INFLUENCE_AR[p.influence]||p.influence}</span>`;
+    h += `<div class="prob"><b>${p.id}</b> ${provBadge(p.provenance)} <span>${PROB_AR[p.id]||p.title}</span> <span style="margin-inline-start:auto">${eff} ${infl}</span></div>`;
   });
 
   h += `<h3>الحلول</h3>`;
   ['Active','Conditional','Out-of-context','Future / research','Knowledge / assurance','Testbed-only'].forEach(bk => {
-    const items = a.mitigations[bk]; if(!items || !items.length) return;
+    let items = a.mitigations[bk]; if(!items || !items.length) return;
+    items = [...items].sort((x,y) => (PRIORITY.has(y.id)?1:0) - (PRIORITY.has(x.id)?1:0));
     h += `<div class="bucket"><div class="head"><span class="dot ${BUCKET_CLASS[bk]}"></span> ${BUCKET_AR[bk]} <span class="muted">(${items.length})</span></div>`;
     items.forEach(it => {
-      h += `<div class="mit">${provBadge(it.provenance)} <span>${it.name}</span>${it.reason?`<span class="muted"> — ${it.reason}</span>`:''}</div>`;
+      const star = PRIORITY.has(it.id) ? `<span class="star">★ أولوية لبيئتك</span> ` : '';
+      h += `<div class="mit">${provBadge(it.provenance)} ${star}<span>${it.name}</span>${it.reason?`<span class="muted"> — ${it.reason}</span>`:''}</div>`;
     });
     h += `</div>`;
   });

@@ -41,7 +41,30 @@ def test_clean_datacenter_is_truly_recommended():
     assert r["verdict"] == "recommended"
     assert _cfg(r, "CFG-C")["tier"] == "recommended"   # green, no penalties at standard MTU
     assert _cfg(r, "CFG-D")["tier"] == "conditional"   # ML-DSA auth -> C4 size penalty
-    print("PASS: clean data center -> CFG-C truly recommended; CFG-D conditional (C4)")
+    assert _cfg(r, "CFG-E")["tier"] == "conditional"   # PQ-only -> C11 no-hedge penalty (not 'recommended')
+    print("PASS: clean data center -> CFG-C recommended; CFG-D (C4) & CFG-E (C11) conditional")
+
+
+def test_rtt_raises_severity_not_ranking():
+    """High RTT is mode-agnostic (measured near-identical): it must NOT re-rank
+    configs, only raise severity + add a latency banner + priority mitigations."""
+    lo = recommend({"mtu": 1500, "loss_pct": 0, "rtt_ms": 20})
+    hi = recommend({"mtu": 1500, "loss_pct": 0, "rtt_ms": 600})
+    assert lo["recommended"] == hi["recommended"]
+    assert [a["tier"] for a in lo["configurations"]] == [a["tier"] for a in hi["configurations"]]
+    assert any(b["kind"] == "latency" for b in hi["environment"]["banners"])
+    assert not any(b["kind"] == "latency" for b in lo["environment"]["banners"])
+    assert "M-SESSION-RESUMPTION" in hi["environment"]["priority_mitigations"]
+    print("PASS: high RTT raises severity/banner/priority, does NOT re-rank configs")
+
+
+def test_decision_influence_tags():
+    rec = _cfg(recommend(SATELLITE), "CFG-C")
+    infl = {p["id"]: p["influence"] for p in rec["problems"]}
+    assert infl["C14"] == "ranking"     # size penalty differentiates configs
+    assert infl["C5"] == "severity"     # RTT is environment-wide
+    assert infl["C7"] == "severity"     # loss is environment-wide
+    print("PASS: decision_influence tags (C14 ranking; C5/C7 severity)")
 
 
 def test_satellite_is_conditional_not_green():
@@ -96,6 +119,8 @@ def test_recommended_is_never_excluded():
 
 def main():
     for fn in (test_clean_datacenter_is_truly_recommended,
+               test_rtt_raises_severity_not_ranking,
+               test_decision_influence_tags,
                test_satellite_is_conditional_not_green,
                test_blocking_middlebox_no_fallback_forces_classical,
                test_blocking_middlebox_with_fallback_keeps_hybrid,
