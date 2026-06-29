@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StarShield — PQ-TLS Decision Advisor</title>
+<title>StarShield — مستشار قرار PQ-TLS</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -11,66 +11,66 @@
   <img src="/logo.jpeg" alt="StarShield" onerror="this.style.display='none'">
   <div>
     <div class="title">StarShield</div>
-    <div class="sub">PQ-TLS Decision Advisor &mdash; evidence-based, rule-driven, explainable</div>
+    <div class="sub">مستشار قرار PQ-TLS &mdash; مبني على تجارب حقيقية، بقواعد، وقابل للتفسير</div>
   </div>
 </header>
 
 <div class="wrap">
 <div class="cols">
 
-  <!-- LEFT: presets + form -->
+  <!-- يسار: السيناريوهات + الفورم -->
   <div>
     <div class="card">
-      <h2>1 &middot; Pick a scenario</h2>
+      <h2>١ &middot; اختر سيناريو</h2>
       <div id="presets" class="presets"></div>
-      <div class="muted" style="margin-top:8px">One click loads a full environment. Or fine-tune below.</div>
+      <div class="muted" style="margin-top:8px">ضغطة واحدة تحمّل بيئة كاملة. أو عدّل يدوياً تحت.</div>
     </div>
 
     <div class="card">
-      <h2>2 &middot; Environment</h2>
+      <h2>٢ &middot; البيئة</h2>
       <div class="row2">
-        <div class="field"><label>Path MTU (bytes)</label><input id="mtu" type="number" value="1500"></div>
-        <div class="field"><label>RTT (ms)</label><input id="rtt_ms" type="number" value="50"></div>
+        <div class="field"><label>MTU المسار (بايت)</label><input id="mtu" type="number" value="1500"></div>
+        <div class="field"><label>زمن الرحلة RTT (ms)</label><input id="rtt_ms" type="number" value="50"></div>
       </div>
       <div class="row2">
-        <div class="field"><label>Packet loss (%)</label><input id="loss_pct" type="number" step="0.5" value="0"></div>
-        <div class="field"><label>Connection</label><select id="connection"><option value="full">First (full)</option><option value="resumed">Returning (resumed)</option></select></div>
+        <div class="field"><label>فقدان الحزم (%)</label><input id="loss_pct" type="number" step="0.5" value="0"></div>
+        <div class="field"><label>الاتصال</label><select id="connection"><option value="full">أول اتصال (full)</option><option value="resumed">عائد (resumed)</option></select></div>
       </div>
-      <div class="field"><label>Deployment environment</label>
-        <select id="environment"><option value="production">Production</option><option value="internal">Internal / controlled</option><option value="testbed">Testbed</option></select>
+      <div class="field"><label>بيئة النشر</label>
+        <select id="environment"><option value="production">إنتاج</option><option value="internal">داخلي / متحكَّم</option><option value="testbed">مختبر (testbed)</option></select>
       </div>
 
-      <h3>Middlebox / proxy in path</h3>
-      <label class="toggle"><input id="mb_present" type="checkbox"> Middlebox present</label>
-      <label class="toggle"><input id="mb_block" type="checkbox"> Blocks unknown key-shares (&rarr; C2)</label>
-      <label class="toggle"><input id="mb_size" type="checkbox"> ClientHello size limit (&rarr; C13)</label>
-      <label class="toggle"><input id="mb_legacy" type="checkbox"> Legacy TLS 1.2-era (&rarr; C1)</label>
+      <h3>Middlebox / proxy في المسار</h3>
+      <label class="toggle"><input id="mb_present" type="checkbox"> يوجد middlebox</label>
+      <label class="toggle"><input id="mb_block" type="checkbox"> يحجب key-shares مجهولة (&larr; C2)</label>
+      <label class="toggle"><input id="mb_size" type="checkbox"> حد لحجم ClientHello (&larr; C13)</label>
+      <label class="toggle"><input id="mb_legacy" type="checkbox"> قديم (TLS 1.2) (&larr; C1)</label>
 
       <details>
-        <summary>Advanced</summary>
-        <div class="field"><label>Policy</label><select disabled><option>Balanced (MVP)</option></select></div>
-        <div class="muted">Stack: modern (OpenSSL 3.5, all features). Multi-policy &amp; capability toggles = future work.</div>
+        <summary>إعدادات متقدّمة</summary>
+        <div class="field"><label>السياسة</label><select disabled><option>Balanced (MVP)</option></select></div>
+        <div class="muted">الـstack: حديث (OpenSSL 3.5، كل الميزات). تعدّد السياسات وتبديل القدرات = عمل مستقبلي.</div>
       </details>
 
-      <button class="btn" id="run" style="margin-top:14px">Get recommendation</button>
+      <button class="btn" id="run" style="margin-top:14px">احصل على التوصية</button>
     </div>
   </div>
 
-  <!-- RIGHT: results -->
+  <!-- يمين: النتائج -->
   <div id="results">
-    <div class="card"><span class="muted">Pick a scenario or set the environment, then press <b>Get recommendation</b>.</span></div>
+    <div class="card"><span class="muted">اختر سيناريو أو اضبط البيئة، ثم اضغط <b>احصل على التوصية</b>.</span></div>
   </div>
 
 </div>
 
-<!-- Future development (static) -->
+<!-- التطوير المستقبلي -->
 <div class="card future">
-  <h2>Future development</h2>
+  <h2>التطوير المستقبلي</h2>
   <ul>
-    <li><b>Automatic scanner</b> — measure the live environment (OpenSSL + tcpdump + netem in Docker) instead of declaring it; emit findings &rarr; candidate causes.</li>
-    <li><b>AI trained on the knowledge base</b> — learn from the experiment/KB corpus to deepen and personalise recommendations.</li>
-    <li><b>Deeper TLS protocol integration</b> — fold the advisor into the handshake/deployment pipeline.</li>
-    <li><b>Beyond MVP</b> — multi-policy (not only Balanced), QUIC transport, real-target scanning, fault-injection validation of C13.</li>
+    <li><b>سكانر أوتوماتيكي</b> &mdash; يقيس البيئة الحيّة (OpenSSL + tcpdump + netem داخل Docker) بدل تصريحها؛ ويُخرج findings &larr; أسباب مرشّحة.</li>
+    <li><b>ذكاء اصطناعي مدرّب على قاعدة المعرفة</b> &mdash; يتعلّم من سجل التجارب/المعرفة ليعمّق التوصيات ويخصّصها.</li>
+    <li><b>دمج أعمق مع بروتوكول TLS</b> &mdash; إدخال المستشار ضمن مسار الـhandshake/النشر.</li>
+    <li><b>خارج الـMVP</b> &mdash; تعدّد السياسات (لا Balanced فقط)، نقل QUIC، فحص أهداف حقيقية، والتحقّق التجريبي من C13.</li>
   </ul>
 </div>
 </div>
