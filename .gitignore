@@ -10,3 +10,7 @@ Thumbs.db
 # Not tracked
 archive/
 lab.zip
+
+# Claude Code / tooling
+.agents/
+skills-lock.json
