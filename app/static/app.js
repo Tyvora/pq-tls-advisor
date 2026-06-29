@@ -1,33 +1,91 @@
 const $ = (id) => document.getElementById(id);
-const PROV_ICON = {measured:'✔', standard:'📖', literature:'📚',
-                   practice:'🛠', research:'🔬', inherent:'⚙'};
-const PROV_AR = {measured:'مقيس عندنا', standard:'معيار', literature:'أدبيات',
-                 practice:'ممارسة صناعية', research:'بحثي / مستقبلي', inherent:'متأصّل / استشاري'};
-const TIER_AR = {recommended:'موصى به', conditional:'مشروط', baseline:'أساسي',
-                 excluded:'مستبعَد', none:'غير متاح', 'n/a':'غير متاح'};
+
+// provenance: short icon in tables; full label explained in the "مصدر الثقة" section
+const PROV_ICON = {measured:'🧪', standard:'📘', practice:'🏭', literature:'📚', inherent:'⚙️', research:'🧭'};
+const PROV_LABEL = {measured:'قسناه واختبرناه عمليًا', standard:'موثّق في معيار رسمي',
+  practice:'مستخدم في الصناعة', literature:'مدعوم بأبحاث ودراسات',
+  inherent:'استنتاج هندسي', research:'تطوير مستقبلي'};
+const PROV_GUIDE = [
+  ['🧪','قسناه واختبرناه عمليًا','قاس الفريق الأثر داخل مختبر StarShield: حجم ClientHello، تضخّم الشهادات، أثر MTU وفقدان الحزم.'],
+  ['📘','موثّق في معيار رسمي','مدعوم بوثائق معيارية أو مواصفات تقنية مثل IETF / RFC / NIST.'],
+  ['🏭','مستخدم في الصناعة','مستخدم في أدوات أو منصّات حقيقية، لكنه قد يحتاج ضبطًا حسب بيئة النشر.'],
+  ['📚','مدعوم بأبحاث ودراسات','مذكور في الأدبيات العلمية، لكنه ليس بالضرورة مقاسًا في مختبرنا.'],
+  ['⚙️','استنتاج هندسي','مستنتَج من بنية TLS/PQ-TLS نفسها، مثل أن PQ-only يفقد التحوّط الكلاسيكي.'],
+  ['🧭','تطوير مستقبلي','اتجاه لاحق خارج نطاق النسخة الحالية، مثل scanner تلقائي أو دمج مع proxy/load balancer.']];
+
+const TIER_AR = {recommended:'موصى به', conditional:'مشروط', baseline:'أساسي', excluded:'مستبعَد', none:'غير متاح','n/a':'غير متاح'};
 const EFF_AR = {exclude:'استبعاد', penalize:'عقوبة', advise:'تنبيه'};
-const BUCKET_AR = {'Active':'فعّالة', 'Conditional':'مشروطة', 'Out-of-context':'خارج السياق',
-  'Future / research':'مستقبلية / بحثية', 'Knowledge / assurance':'معرفية / توكيدية', 'Testbed-only':'مختبر فقط'};
+const BUCKET_AR = {'Active':'فعّالة','Conditional':'مشروطة','Out-of-context':'خارج السياق',
+  'Future / research':'مستقبلية / بحثية','Knowledge / assurance':'معرفية / توكيدية','Testbed-only':'مختبر فقط'};
 const BUCKET_CLASS = {'Active':'Active','Conditional':'Conditional','Out-of-context':'Out',
   'Future / research':'Future','Knowledge / assurance':'Knowledge','Testbed-only':'Testbed'};
-const PROB_AR = {
-  C1:'تصلّب الـmiddlebox البنيوي ضد TLS 1.3', C2:'رفض key-share كبير/مجهول',
-  C3:'تضخّم سلسلة الشهادات والبيانات الملحقة', C4:'تضخّم رحلة المصادقة PQ',
-  C5:'تأخّر الـhandshake المحكوم بزمن الرحلة (RTT)', C6:'ضغط ميزانية ما قبل التحقّق في QUIC',
-  C7:'تضخّم التأخّر بسبب فقدان الحزم', C8:'كلفة حساب الـhandshake في PQ',
-  C9:'خطر إعادة تشغيل بيانات 0-RTT', C10:'عدم يقين تركيب الأمان الهجين',
-  C11:'غياب التحوّط الكلاسيكي في PQ-only', C12:'نضج منظومة وتشغيل PQ',
-  C13:'فشل عتبة حجم ClientHello حسب التنفيذ', C14:'تمدّد ClientHello لأكثر من segment وضغط الـMTU'};
+const INFLUENCE_AR = {ranking:'يؤثّر على الترتيب', severity:'شدّة البيئة', explanation_only:'إيضاح', mitigation_priority:'أولوية حل'};
 const ASSUMPTIONS_AR = [
   'الأداة تستنتج من قاعدة معرفتنا؛ لا تفحص الشبكة مباشرة (عمل مستقبلي).',
   'أحجام ClientHello مقيسة في مختبرنا (كلاسيكي 379B، PQ/هجين ~1525–1557B).',
   'تأثيرات الـmiddlebox مبنية على تصريحك + المعايير، لا على قياسنا.',
   'المُختبَر تجريبياً: C4/C5/C7/C14 فقط؛ الباقي معايير / متأصّل.'];
+const FUTURE_DEV = [
+  'Scanner تلقائي يقيس البيئة بدل الإدخال اليدوي.',
+  'Fault-injection لتأكيد C13 تجريبيًا.',
+  'دمج StarShield مع proxy/load balancer أو deployment pipeline.',
+  'دعم سياسات متعددة مثل security-first وcompatibility-first.',
+  'دعم QUIC و0-RTT في نسخة لاحقة.',
+  'استخدام AI لاحقًا كمساعد تفسير فوق قاعدة المعرفة، لا بديلًا عن القواعد الموثّقة.'];
 
-const INFLUENCE_AR = {ranking:'يؤثّر على الترتيب', severity:'شدّة البيئة', explanation_only:'إيضاح', mitigation_priority:'أولوية حل'};
-let LAST = null, PRIORITY = new Set();
+const CONFIG_DISPLAY = {
+  'CFG-A':{name:'Classical TLS', ar:'TLS كلاسيكي', far:'تبادل مفاتيح كلاسيكي + مصادقة كلاسيكية', fen:'Classical KEX + Classical Auth', summary:'الأكثر توافقًا مع الأنظمة الحالية، لكنه لا يوفّر حماية ما بعد الكم.', risk:'لا يحقّق هدف الانتقال إلى PQ-TLS'},
+  'CFG-B':{name:'PQ Authentication Only', ar:'مصادقة PQ فقط', far:'تبادل مفاتيح كلاسيكي + مصادقة ما بعد الكم', fen:'Classical KEX + PQ Auth', summary:'يعزل أثر مصادقة ما بعد الكم، لكنه لا يوفّر تبادل مفاتيح مقاومًا للكم.', risk:'لا يحمي تبادل المفاتيح من تهديد الكم لاحقًا'},
+  'CFG-C':{name:'Balanced Hybrid', ar:'هجين متوازن', far:'تبادل مفاتيح هجين + مصادقة كلاسيكية', fen:'Hybrid KEX + Classical Auth', summary:'أفضل توازن بين حماية ما بعد الكم وقابلية النشر الحالية.', risk:'حجم ClientHello أكبر من TLS الكلاسيكي'},
+  'CFG-D':{name:'Full Hybrid', ar:'هجين كامل', far:'تبادل مفاتيح هجين + مصادقة ما بعد الكم', fen:'Hybrid KEX + PQ Auth', summary:'الأقوى أمنيًا في مرحلة الانتقال (حماية كلاسيكية وكمية معًا)، لكنه أثقل بسبب مصادقة PQ.', risk:'تضخّم رحلة المصادقة والشهادات بسبب ML-DSA'},
+  'CFG-E':{name:'PQ-only Key Exchange', ar:'تبادل مفاتيح PQ فقط', far:'تبادل مفاتيح ما بعد الكم فقط + مصادقة كلاسيكية', fen:'PQ-only KEX + Classical Auth', summary:'تبادل مفاتيح بعد-كمي، لكنه يفقد التحوّط الكلاسيكي.', risk:'غياب التحوّط الكلاسيكي أثناء الانتقال'},
+  'CFG-F':{name:'Full PQ-only', ar:'PQ كامل فقط', far:'تبادل مفاتيح ما بعد الكم فقط + مصادقة ما بعد الكم', fen:'PQ-only KEX + PQ Auth', summary:'أكثر اندفاعًا نحو PQ، لكنه أعلى مخاطرة توافقية وأقل نضجًا للنشر العام.', risk:'نضج أقل، حجم أكبر، ومخاطر توافق أعلى'}};
+
+const STATUS_AR = {deployable:'قابل للنشر', conditional:'قابل للنشر بشروط', not_suitable:'غير مناسب لهذه البيئة', operational_fallback:'بديل تشغيلي مؤقت'};
+const STATUS_ICON = {deployable:'✅', conditional:'⚠️', not_suitable:'✗', operational_fallback:'🔁'};
+const PROB_AR = {
+  C1:'تصلّب الأجهزة الوسيطة ضد TLS 1.3', C2:'رفض key-share كبير/مجهول', C3:'تضخّم سلسلة الشهادات',
+  C4:'تضخّم رحلة المصادقة PQ', C5:'تأخّر محكوم بزمن الرحلة (RTT)', C6:'ضغط ميزانية QUIC',
+  C7:'تضخّم التأخّر بفقدان الحزم', C8:'كلفة حساب PQ', C9:'خطر إعادة تشغيل 0-RTT',
+  C10:'عدم يقين التركيب الهجين', C11:'غياب التحوّط الكلاسيكي في PQ-only', C12:'نضج منظومة PQ',
+  C13:'عتبة حجم ClientHello', C14:'تمدّد ClientHello وضغط الـMTU'};
+const PROB_HUMAN = {
+  C1:'أجهزة وسيطة قديمة قد تتعامل بشكل خاطئ مع بنية TLS 1.3.',
+  C2:'أجهزة شبكة قديمة قد ترفض مفاتيح حديثة أو غير معروفة.',
+  C3:'سلسلة الشهادات والبيانات الملحقة قد تكبّر رحلة الخادم.',
+  C4:'مصادقة ما بعد الكم قد تزيد حجم الشهادات ورحلة المصادقة.',
+  C5:'زمن الرحلة العالي يجعل المصافحة مكلفة زمنيًا.',
+  C7:'فقدان الحزم قد يزيد إعادة الإرسال ويبطّئ المصافحة.',
+  C8:'عمليات PQ تضيف بعض الكلفة الحسابية.',
+  C10:'تركيب الأمان الهجين يجب أن يستخدم combiner موثّق.',
+  C11:'PQ-only يفقد التحوّط الكلاسيكي أثناء مرحلة الانتقال.',
+  C12:'نضج المنظومة والتشغيل حول PQ ما زال يتطوّر.',
+  C13:'قد توجد عتبة حجم داخل proxy أو خادم تمنع ClientHello الكبير.',
+  C14:'حجم رسالة البداية قد يكون كبيرًا وقد يتشظّى على الشبكات المقيّدة.'};
+const ACTION_AR = {
+  'M-SINGLE-HYBRID-GROUP':'استخدم مجموعة هجينة موحّدة واحدة لتقليل حجم ClientHello.',
+  'M-AVOID-MULTIPLE-KEYSHARES':'تجنّب إرسال عدة key-shares تخمينية في ClientHello.',
+  'M-PMTUD-MSS':'اضبط MTU/MSS واختبر المسار الفعلي قبل الاعتماد.',
+  'M-CERTIFICATE-COMPRESSION':'فعّل ضغط الشهادات لتقليل حجم رحلة المصادقة.',
+  'M-CACHED-INFORMATION':'استخدم Cached Information للاتصالات المتكرّرة.',
+  'M-CLIENTHELLO-PADDING':'استخدم ClientHello Padding بعيدًا عن الحدود السيّئة.',
+  'M-SESSION-RESUMPTION':'فعّل Session Resumption لتقليل تكلفة المصافحات المتكرّرة.',
+  'M-0RTT-EARLY-DATA':'استخدم 0-RTT لتسريع بدء البيانات (مع ضوابط إعادة التشغيل).',
+  'M-EDGE-TERMINATION':'استخدم إنهاء عند الحافة (CDN/Edge) لتقصير زمن الرحلة.',
+  'M-TCP-IW10':'اضبط نافذة TCP الابتدائية (IW10) لتقليل أثر الفقدان.',
+  'M-STAGED-ROLLOUT':'انشر تدريجيًا مع مراقبة الفشل بدل نشر كامل دفعة واحدة.',
+  'M-CLASSICAL-CERT-TRANSITION':'أبقِ شهادة كلاسيكية أثناء الانتقال لتفادي تضخّم المصادقة.',
+  'M-CONTROLLED-FALLBACK':'طبّق سياسة fallback متحكّمة بدون downgrade صامت.',
+  'M-HYBRID-FALLBACK-POLICY':'اعرض المجموعتين (كلاسيكية وPQ) لاسترداد التوافق.',
+  'M-MIDDLEBOX-COMPAT-MODE':'فعّل وضع التوافق مع الأجهزة الوسيطة (CCS/session_id).',
+  'M-RESTRICT-PQONLY-INTERNAL':'احصر PQ-only في بيئات داخلية متحكّمة.',
+  'M-CERT-CHAIN-MINIMIZATION':'قلّل طول سلسلة الشهادات.',
+  'M-OPTIMIZED-MLKEM-LIBS':'استخدم مكتبات ML-KEM محسّنة للأداء.',
+  'M-OPENSSL35-BASELINE':'اعتمد OpenSSL 3.5 كأساس إنتاجي.'};
+
+let LAST = null, PRIORITY = new Set(), techOpen = false;
 const tierAr = (t) => TIER_AR[t] || t || 'غير متاح';
-function provBadge(kind, _label){ return `<span class="badge b-${kind}">${PROV_ICON[kind]||'•'} ${PROV_AR[kind]||kind}</span>`; }
+function provBadge(kind){ return `<span class="badge b-${kind}" title="${PROV_LABEL[kind]||kind}">${PROV_ICON[kind]||'•'}</span>`; }
 
 async function loadPresets(){
   const presets = await (await fetch('/api/presets')).json();
@@ -40,7 +98,6 @@ async function loadPresets(){
     box.appendChild(b);
   });
 }
-
 function applyPreset(c){
   $('mtu').value = c.mtu ?? 1500; $('rtt_ms').value = c.rtt_ms ?? 50; $('loss_pct').value = c.loss_pct ?? 0;
   $('connection').value = c.connection || 'full'; $('environment').value = c.environment || 'production';
@@ -49,86 +106,162 @@ function applyPreset(c){
   $('mb_size').checked = !!m.clienthello_size_limit; $('mb_legacy').checked = !!m.legacy_tls12;
   $('mb_fallback').checked = !!c.fallback;
 }
-
 function gatherContext(){
   return { mtu:+$('mtu').value, rtt_ms:+$('rtt_ms').value, loss_pct:+$('loss_pct').value,
     connection:$('connection').value, environment:$('environment').value, fallback:$('mb_fallback').checked,
     middlebox:{ present:$('mb_present').checked, blocks_unknown_keyshare:$('mb_block').checked,
                 clienthello_size_limit:$('mb_size').checked, legacy_tls12:$('mb_legacy').checked } };
 }
-
 async function run(){
+  techOpen = false;
   const r = await (await fetch('/api/recommend', {method:'POST',
     headers:{'Content-Type':'application/json'}, body: JSON.stringify(gatherContext())})).json();
   LAST = r; render(r, r.recommended);
 }
 
 function render(r, selectedId){
-  const rec = r.configurations.find(a => a.config_id === r.recommended);
-  const sel = r.configurations.find(a => a.config_id === selectedId) || rec;
-  const tc = (rec && rec.tier) ? rec.tier : 'none';
+  const byId = id => r.configurations.find(a => a.config_id === id);
+  const p = r.perspectives || {};
+  PRIORITY = new Set((r.environment || {}).priority_mitigations || []);
+  const rec = byId(p.recommended);
 
-  const VKEY = r.verdict || 'none';
-  const VCOLOR = {recommended:'#16a34a', best_viable_pq:'#d97706', operational_fallback:'#dc2626', baseline:'#64748b', none:'#dc2626'};
-  const VCLASS = {recommended:'recommended', best_viable_pq:'conditional', operational_fallback:'none', baseline:'baseline', none:'none'};
-  const VTEXT = {
-    recommended:'موصى به لهذه البيئة (ضوء أخضر).',
-    best_viable_pq:'أفضل خيار PQ قابل للنشر — مشروط؛ عالِج العقوبات أدناه قبل الاعتماد.',
-    operational_fallback:'بديل تشغيلي — كل خيارات PQ مستبعدة في بيئتك؛ هذا ليس توصية أمنية أولى. راجع الأسباب أدناه.',
-    baseline:'أساسي — يعمل لكن بلا حماية كمية (PQ).',
-    none:'لا يوجد تكوين صالح لهذه البيئة.'};
+  let html = `<div class="pcards">`;
+  html += pcard('الأقوى أمنيًا', byId(p.most_secure), false);
+  html += pcard('الأكثر توافقًا', byId(p.most_compatible), false);
+  html += pcard('الموصى به لهذه البيئة', rec, true);
+  html += `</div>`;
 
-  let html = '';
-  html += `<div class="card" style="border-inline-start:5px solid ${VCOLOR[VKEY]}"><h2>التكوين الموصى به</h2><div class="rec">
-      <div class="big">${r.recommended || '—'}</div>
-      <div><span class="tier ${tc}">${rec ? tierAr(rec.tier) : 'غير متاح'}</span>
-      <div class="muted">${rec ? rec.role+' · '+rec.kex_class : ''}</div></div>
-      <div class="muted" style="margin-inline-start:auto">السياسة: <b>Balanced</b></div></div>
-      <div class="verdict ${VCLASS[VKEY]}">${VTEXT[VKEY]}</div></div>`;
+  html += decisionSummary(r, rec);
+  html += quickIndicators(r, rec);
+  html += renderPlan(r, rec);
+  html += `<details class="card" ${techOpen ? 'open' : ''}><summary>عرض التفاصيل التقنية</summary>${renderTechnical(r, selectedId)}</details>`;
+  $('results').innerHTML = html;
+}
 
-  // environment banners (raise severity / mitigation priority, not config ranking)
-  const env = r.environment || {banners:[], priority_mitigations:[]};
-  PRIORITY = new Set(env.priority_mitigations);
-  if (env.banners.length){
-    html += `<div class="card"><h2>ملاحظات البيئة</h2>`;
-    env.banners.forEach(b => html += `<div class="banner"><span class="bi">⚑</span><span>${b.text}</span></div>`);
-    html += `<div class="muted">هذه ترفع شدّة التحذير وأولوية الحلول — لا تغيّر التكوين المختار (RTT/الفقدان يؤثّران على كل الأنماط بالتساوي).</div></div>`;
-  }
+function pcard(label, a, isRec){
+  if(!a) return `<div class="pcard"><div class="lbl">${label}</div><div class="sm">غير متاح</div></div>`;
+  const d = CONFIG_DISPLAY[a.config_id] || {};
+  return `<div class="pcard ${isRec ? 'rec' : ''}">
+    <div class="lbl">${label}</div>
+    <div class="cname">${a.config_id} — ${d.name || ''}</div>
+    <div class="formula-ar">${d.far || ''}</div><div class="formula-en">${d.fen || ''}</div>
+    <span class="st ${a.status}">${STATUS_ICON[a.status] || ''} ${STATUS_AR[a.status] || a.status}</span>
+    <div class="sm">${d.summary || ''}</div>
+    <div class="rk">⚠ ${d.risk || ''}</div></div>`;
+}
 
-  html += `<div class="card"><h2>ليش هذا &mdash; وليش ليس الباقي</h2>`;
+function topRisk(rec){
+  const order = {exclude:3, penalize:2, advise:1};
+  const t = [...rec.problems.filter(p=>p.effect)].sort((a,b)=>(order[b.effect]||0)-(order[a.effect]||0))[0];
+  return t ? (PROB_HUMAN[t.id] || t.title) : (CONFIG_DISPLAY[rec.config_id]||{}).risk || '—';
+}
+
+function decisionSummary(r, rec){
+  if(!rec) return '';
+  const d = CONFIG_DISPLAY[rec.config_id] || {};
+  const op = r.verdict === 'operational_fallback';
+  const decision = `استخدم ${rec.config_id} — ${d.ar}` + (op ? ' كبديل تشغيلي مؤقت.' : (rec.status==='conditional' ? ' بشروط لهذه البيئة.' : ' لهذه البيئة.'));
+  const actions = requiredActions(r, rec);
+  const before = actions.length ? actions.slice(0,2).join(' ') : 'البيئة مناسبة؛ اختبر المسار قبل النشر.';
+  return `<div class="summary"><h2 style="margin-top:0">ملخّص القرار</h2>
+    <div class="row"><span class="k">القرار:</span><span>${decision}</span></div>
+    <div class="row"><span class="k">الحالة:</span><span>${STATUS_ICON[rec.status]||''} ${STATUS_AR[rec.status]||''}</span></div>
+    <div class="row"><span class="k">الخطر الأساسي:</span><span>${topRisk(rec)}</span></div>
+    <div class="row"><span class="k">قبل الاعتماد:</span><span>${before}</span></div></div>`;
+}
+
+function quickIndicators(r, rec){
+  if(!rec) return '';
+  const ctx = r.context || {};
+  const mtu = ctx.mtu ?? 1500, loss = ctx.loss_pct ?? 0, rtt = ctx.rtt_ms ?? 50;
+  const mbBlock = (ctx.middlebox || {}).blocks_unknown_keyshare;
+  let pq = rec.kex_class === 'classical' ? 'منخفض' : 'مرتفع';
+  if(r.verdict === 'operational_fallback') pq = 'منخفض (خطة مؤقتة)';
+  const dep = {deployable:'عالية', conditional:'مشروطة', not_suitable:'منخفضة', operational_fallback:'عالية (بلا PQ)'}[rec.status] || '—';
+  let riskLabel = 'مخاطر الأداء', risk = 'منخفضة';
+  if(mtu < 1400 || loss >= 3 || rtt >= 200) risk = 'عالية'; else if(mtu < 1500 || loss > 0 || rtt >= 100) risk = 'متوسطة';
+  if(mbBlock){ riskLabel = 'مخاطر التوافق'; risk = 'عالية'; }
+  const provs = new Set(rec.problems.filter(p=>p.effect).map(p=>p.provenance));
+  const ev = provs.has('measured') ? 'مختبر + مراجع' : (provs.has('standard') ? 'معيار + مراجع' : 'تحليل هندسي');
+  const inds = [['الأمان بعد الكم', pq], ['قابلية النشر', dep], [riskLabel, risk], ['ثقة الدليل', ev]];
+  return `<div class="indicators">` + inds.map(([l,v]) => `<div class="ind"><div class="il">${l}</div><div class="iv">${v}</div></div>`).join('') + `</div>`;
+}
+
+function requiredActions(r, rec){
+  const prio = new Set(r.environment.priority_mitigations || []);
+  const items = [...(rec.mitigations['Active'] || []), ...(rec.mitigations['Conditional'] || [])];
+  items.sort((a,b) => (prio.has(b.id)?1:0) - (prio.has(a.id)?1:0));
+  const seen = new Set(), out = [];
+  for(const it of items){ if(seen.has(it.id)) continue; seen.add(it.id);
+    out.push(ACTION_AR[it.id] || it.name); if(out.length >= 5) break; }
+  return out;
+}
+
+function renderPlan(r, rec){
+  if(!rec) return `<div class="card"><b>لا يوجد تكوين صالح لهذه البيئة.</b></div>`;
+  const d = CONFIG_DISPLAY[rec.config_id] || {};
+  const op = r.verdict === 'operational_fallback';
+  let h = `<div class="card plan"><h2>خطة النشر المقترحة</h2>`;
+  h += `<h3>الخيار المقترح</h3><div><b>${rec.config_id} — ${d.ar}</b> <span class="st ${rec.status}">${STATUS_ICON[rec.status]||''} ${STATUS_AR[rec.status]||''}</span>
+    <div class="formula-ar">${d.far}</div><div class="formula-en">${d.fen}</div>
+    <div class="muted">${d.summary}</div></div>`;
+  (r.environment.banners || []).forEach(b => h += `<div class="banner"><span class="bi">⚑</span><span>${b.text}</span></div>`);
+
+  const probs = rec.problems.filter(p => p.effect).slice(0,5);
+  h += `<h3>مخاطر النشر في هذه البيئة</h3><ul>`;
+  if(!probs.length) h += `<li class="muted">لا مخاطر مانعة تُذكر في هذه البيئة.</li>`;
+  probs.forEach(p => h += `<li>${PROB_HUMAN[p.id] || p.title} <span class="codetag">(${p.id})</span></li>`);
+  h += `</ul>`;
+
+  const actions = requiredActions(r, rec);
+  h += `<h3>أهم الإجراءات قبل الاعتماد</h3><ol>`;
+  if(!actions.length) h += `<li class="muted">لا إجراءات إلزامية؛ البيئة مناسبة.</li>`;
+  actions.forEach(a => h += `<li>${a}</li>`);
+  h += `</ol>`;
+
+  h += `<h3>إذا لم تكن الحلول قابلة للتطبيق</h3>`;
+  if(op)
+    h += `<div class="planB">هذا بديل تشغيلي مؤقت وليس الهدف الأمني النهائي. الهدف التالي هو اختبار fallback أو تحديث المسار حتى يصبح النشر الهجين ممكنًا.</div>`;
+  else
+    h += `<div class="planB">إذا تعذّر تطبيق الحلول أو ظهرت مشاكل توافق مع middlebox، استخدم <b>CFG-A — TLS كلاسيكي</b> كبديل تشغيلي مؤقت، مع إبقاء PQ-TLS في testbed أو مسار داخلي إلى حين تحسين البيئة.</div>`;
+  return h + `</div>`;
+}
+
+function renderTechnical(r, selectedId){
+  const sel = r.configurations.find(a => a.config_id === selectedId) || r.configurations.find(a => a.config_id === r.recommended);
+  let h = `<h3>لماذا هذا — وليس الباقي</h3>`;
   r.configurations.forEach(a => {
     const cls = a.config_id===r.recommended ? 'win' : (a.excluded ? 'exc' : '');
     const tier = a.excluded ? 'excluded' : (a.tier||'none');
     const pens = a.penalties.length ? `<span class="pill">عقوبات: ${a.penalties.join(', ')}</span>`:'';
-    html += `<div class="cfgrow ${cls}" onclick="select('${a.config_id}')">
-      <div class="cid">${a.config_id}</div>
-      <div class="meta">${a.role} · ${a.kex_class}${pens}</div>
-      <div><span class="tier ${tier}">${tierAr(tier)}</span></div></div>`;
+    const nm = (CONFIG_DISPLAY[a.config_id]||{}).name || a.role;
+    h += `<div class="cfgrow ${cls}" onclick="select('${a.config_id}')"><div class="cid">${a.config_id}</div><div class="meta">${nm} · ${a.kex_class}${pens}</div><div><span class="tier ${tier}">${tierAr(tier)}</span></div></div>`;
   });
-  html += `<div class="muted" style="margin-top:6px">اضغط أي تكوين لرؤية تفاصيله.</div></div>`;
+  h += `<div class="muted" style="margin:6px 0">اضغط أي تكوين لرؤية تفاصيله.</div>`;
+  h += renderDetail(sel);
 
-  html += renderDetail(sel);
+  h += `<h3>مصدر الثقة في التوصيات</h3><div class="provguide">`;
+  PROV_GUIDE.forEach(([ic,t,desc]) => h += `<div class="pg"><div class="pgh">${ic} ${t}</div><div class="pgd">${desc}</div></div>`);
+  h += `</div>`;
 
-  html += `<div class="card"><h2>افتراضات وحدود</h2><div class="note"><ul>`;
-  ASSUMPTIONS_AR.forEach(a => html += `<li>${a}</li>`);
-  html += `</ul></div></div>`;
-
-  $('results').innerHTML = html;
+  h += `<h3>افتراضات وحدود</h3><div class="note"><ul>`;
+  ASSUMPTIONS_AR.forEach(a => h += `<li>${a}</li>`); h += `</ul></div>`;
+  h += `<h3>التطوير المستقبلي</h3><ul class="futurelist">`;
+  FUTURE_DEV.forEach(f => h += `<li>${f}</li>`); h += `</ul>`;
+  return h;
 }
 
 function renderDetail(a){
   if(!a) return '';
-  let h = `<div class="card"><h2>تفاصيل &middot; ${a.config_id} ${a.excluded?'<span class="tier excluded">مستبعَد</span>':''}</h2>`;
+  let h = `<div class="bucket"><div class="head">تفاصيل ${a.config_id} ${a.excluded?'<span class="tier excluded">مستبعَد</span>':''}</div>`;
   h += `<div class="muted">ClientHello ≈ <b>${a.ch_bytes}B</b> ${a.ch_multisegment?'(يتجاوز segment واحد عند هذا الـMTU)':'(segment واحد)'}</div>`;
-
   h += `<h3>المشاكل المنطبقة</h3>`;
   if(!a.problems.length) h += `<div class="muted">لا مشاكل منطبقة.</div>`;
   a.problems.forEach(p => {
     const eff = p.effect ? `<span class="eff ${p.effect}">${EFF_AR[p.effect]||p.effect}</span>` : '';
     const infl = `<span class="infl ${p.influence}">${INFLUENCE_AR[p.influence]||p.influence}</span>`;
-    h += `<div class="prob"><b>${p.id}</b> ${provBadge(p.provenance)} <span>${PROB_AR[p.id]||p.title}</span> <span style="margin-inline-start:auto">${eff} ${infl}</span></div>`;
+    h += `<div class="prob">${provBadge(p.provenance)} <b>${p.id}</b> <span>${PROB_AR[p.id]||p.title}</span> <span style="margin-inline-start:auto">${eff} ${infl}</span></div>`;
   });
-
   h += `<h3>الحلول</h3>`;
   ['Active','Conditional','Out-of-context','Future / research','Knowledge / assurance','Testbed-only'].forEach(bk => {
     let items = a.mitigations[bk]; if(!items || !items.length) return;
@@ -143,7 +276,7 @@ function renderDetail(a){
   return h + `</div>`;
 }
 
-function select(cid){ if(LAST) render(LAST, cid); }
+function select(cid){ techOpen = true; if(LAST) render(LAST, cid); }
 window.select = select;
 
 loadPresets();

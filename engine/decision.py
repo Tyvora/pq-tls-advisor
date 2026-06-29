@@ -268,11 +268,27 @@ def recommend(context=None):
     else:
         verdict = "baseline"
 
+    # per-config deployability status (presentation), and the three fixed perspectives
+    rid = recommended["config_id"] if recommended else None
+    for a in assessed:
+        if a["excluded"]:
+            a["status"] = "not_suitable"
+        elif a["config_id"] == rid and verdict == "operational_fallback":
+            a["status"] = "operational_fallback"
+        elif a["tier"] == "conditional":
+            a["status"] = "conditional"
+        else:
+            a["status"] = "deployable"          # recommended/baseline that works as-is
+    perspectives = {"most_secure": "CFG-D",      # hybrid KEX + ML-DSA = max defense-in-depth
+                    "most_compatible": "CFG-A",  # classical = fewest compatibility problems
+                    "recommended": rid}
+
     return {
         "policy": "balanced",
         "context": context,
-        "recommended": recommended["config_id"] if recommended else None,
+        "recommended": rid,
         "verdict": verdict,
+        "perspectives": perspectives,
         "environment": _environment(context),
         "configurations": assessed,
         "assumptions": [
