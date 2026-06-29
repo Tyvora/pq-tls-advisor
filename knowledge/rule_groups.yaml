@@ -11,3 +11,8 @@ rule_groups:
   - { group_id: G-TIER-BAS-1, rule_id: CR-TIER-BASELINE,       logic: AND, parent_group_id: null }
   - { group_id: G-HANDLE-ADV-1, rule_id: CR-HANDLE-ADVISORY,    logic: AND, parent_group_id: null }
   - { group_id: G-HANDLE-C14-1, rule_id: CR-HANDLE-C14-PENALTY, logic: AND, parent_group_id: null }
+  # context-driven middlebox handling
+  - { group_id: G-HC2PQ-1,  rule_id: CR-HANDLE-C2-MBOX-PQONLY, logic: AND, parent_group_id: null }
+  - { group_id: G-HC2HY-1,  rule_id: CR-HANDLE-C2-MBOX-HYBRID, logic: AND, parent_group_id: null }
+  - { group_id: G-HC13MB-1, rule_id: CR-HANDLE-C13-MBOX-SIZE,  logic: AND, parent_group_id: null }
+  - { group_id: G-HC1MB-1,  rule_id: CR-HANDLE-C1-MBOX-LEGACY, logic: AND, parent_group_id: null }

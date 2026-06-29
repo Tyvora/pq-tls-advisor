@@ -1,0 +1,65 @@
+# StarShield Advisor — ready-made environment scenarios (the demo's headline).
+# One click loads a full context into the engine. Each `context` matches the
+# shape engine.decision.recommend() consumes. Values are illustrative deployment
+# environments, NOT measurements.
+schema_version: 1
+
+presets:
+  - id: datacenter
+    name: "Data center (clean)"
+    description: "Standard MTU, low RTT, no loss, no middlebox — the benign baseline."
+    context:
+      mtu: 1500
+      rtt_ms: 1
+      loss_pct: 0
+      connection: full
+      environment: production
+      middlebox: { present: false }
+
+  - id: mobile_4g
+    name: "Mobile / 4G"
+    description: "Slightly reduced MTU, mobile RTT, mild loss."
+    context:
+      mtu: 1400
+      rtt_ms: 60
+      loss_pct: 1
+      connection: full
+      environment: production
+      middlebox: { present: false }
+
+  - id: satellite
+    name: "Satellite link (constrained)"
+    description: "Low MTU (1280), very high RTT, packet loss — the stress case."
+    context:
+      mtu: 1280
+      rtt_ms: 600
+      loss_pct: 3
+      connection: full
+      environment: production
+      middlebox: { present: false }
+
+  - id: legacy_enterprise
+    name: "Legacy enterprise + middlebox"
+    description: "A legacy middlebox that blocks unknown key-shares and limits ClientHello size."
+    context:
+      mtu: 1400
+      rtt_ms: 20
+      loss_pct: 0
+      connection: full
+      environment: production
+      middlebox:
+        present: true
+        blocks_unknown_keyshare: true
+        clienthello_size_limit: true
+        legacy_tls12: true
+
+  - id: internal_testbed
+    name: "Internal testbed"
+    description: "Controlled non-production environment (testbed-only tools become eligible)."
+    context:
+      mtu: 1500
+      rtt_ms: 5
+      loss_pct: 0
+      connection: full
+      environment: testbed
+      middlebox: { present: false }

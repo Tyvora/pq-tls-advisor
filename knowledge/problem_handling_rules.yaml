@@ -13,3 +13,9 @@ problem_handling_rules:
   - { handling_rule_id: PH-C12-ADVISE, problem_id: C12, policy_id: balanced, condition_rule_id: CR-HANDLE-ADVISORY, effect: advise, priority: 10, reason_template: "PQ ecosystem/operational maturity varies by environment." }
   # C14 with a successful connection -> penalize (needs a mitigation), never auto-reject.
   - { handling_rule_id: PH-C14-PENALIZE, problem_id: C14, policy_id: balanced, condition_rule_id: CR-HANDLE-C14-PENALTY, effect: penalize, priority: 20, reason_template: "ClientHello multi-segment expansion (mitigate with single hybrid group / MSS tuning)." }
+  # Context-driven (declared middlebox). C2 exclusion here is a configuration-vs-environment
+  # judgement (PQ-only + blocking middlebox = no fallback), distinct from the runtime G3 gate.
+  - { handling_rule_id: PH-C2-MBOX-PQONLY, problem_id: C2,  policy_id: balanced, condition_rule_id: CR-HANDLE-C2-MBOX-PQONLY, effect: exclude,  priority: 5, reason_template: "Middlebox rejects unknown key-share and PQ-only has no classical fallback -> hard failure." }
+  - { handling_rule_id: PH-C2-MBOX-HYBRID, problem_id: C2,  policy_id: balanced, condition_rule_id: CR-HANDLE-C2-MBOX-HYBRID, effect: penalize, priority: 6, reason_template: "Middlebox may reject the hybrid key-share; recoverable via classical fallback." }
+  - { handling_rule_id: PH-C13-MBOX-SIZE,  problem_id: C13, policy_id: balanced, condition_rule_id: CR-HANDLE-C13-MBOX-SIZE,  effect: penalize, priority: 8, reason_template: "Middlebox enforces a ClientHello size limit; larger PQ/hybrid ClientHello may cross it (inferred)." }
+  - { handling_rule_id: PH-C1-MBOX-LEGACY, problem_id: C1,  policy_id: balanced, condition_rule_id: CR-HANDLE-C1-MBOX-LEGACY, effect: advise,   priority: 9, reason_template: "Legacy middlebox may structurally ossify TLS 1.3 (affects all configs; use compatibility mode)." }

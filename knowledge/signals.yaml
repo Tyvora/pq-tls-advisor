@@ -19,3 +19,7 @@ signals:
   - { signal_id: config_auth_profile_id,         value_type: text,    description: "Config authentication profile id." }
   - { signal_id: problem_applicable,             value_type: boolean, description: "The problem applies to this config per the applicability matrix." }
   - { signal_id: clienthello_multisegment_observed, value_type: boolean, description: "ClientHello was observed spanning more than one TCP segment." }
+  # --- declared environment / middlebox inputs (advisor app; not measured) ---
+  - { signal_id: middlebox_blocks_unknown_keyshare, value_type: boolean, description: "Declared: a middlebox/proxy in path rejects unknown/large key-share groups (-> C2)." }
+  - { signal_id: middlebox_clienthello_size_limited, value_type: boolean, description: "Declared: a middlebox/proxy enforces a ClientHello size limit (-> C13)." }
+  - { signal_id: middlebox_legacy_tls12,            value_type: boolean, description: "Declared: a legacy TLS 1.2-era middlebox is present in path (-> C1)." }

@@ -11,6 +11,10 @@ Thumbs.db
 archive/
 lab.zip
 
+# build_kb.py temp artifacts (atomic-build leftovers if a build is interrupted)
+database/tmp*.sqlite
+database/tmp*.sqlite-journal
+
 # Claude Code / tooling
 .agents/
 skills-lock.json

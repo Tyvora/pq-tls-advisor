@@ -12,3 +12,8 @@ condition_rules:
   - { rule_id: CR-TIER-BASELINE,       rule_scope: tier,        enabled: true }
   - { rule_id: CR-HANDLE-ADVISORY,     rule_scope: handling,    enabled: true }
   - { rule_id: CR-HANDLE-C14-PENALTY,  rule_scope: handling,    enabled: true }
+  # --- context-driven handling: declared middlebox -> C1/C2/C13 ---
+  - { rule_id: CR-HANDLE-C2-MBOX-PQONLY, rule_scope: handling,  enabled: true }
+  - { rule_id: CR-HANDLE-C2-MBOX-HYBRID, rule_scope: handling,  enabled: true }
+  - { rule_id: CR-HANDLE-C13-MBOX-SIZE,  rule_scope: handling,  enabled: true }
+  - { rule_id: CR-HANDLE-C1-MBOX-LEGACY, rule_scope: handling,  enabled: true }

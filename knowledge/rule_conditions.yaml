@@ -38,3 +38,15 @@ rule_conditions:
   - { condition_id: RC-015, group_id: G-HANDLE-C14-1, signal_id: problem_applicable,               operator: eq, bool_value: true }
   - { condition_id: RC-016, group_id: G-HANDLE-C14-1, signal_id: clienthello_multisegment_observed, operator: eq, bool_value: true }
   - { condition_id: RC-017, group_id: G-HANDLE-C14-1, signal_id: large_handshake_success,           operator: eq, bool_value: true }
+
+  # context-driven middlebox handling (declared inputs)
+  # C2: blocked key-share + PQ-only (no fallback) -> exclude ; + hybrid (fallback) -> penalize
+  - { condition_id: RC-018, group_id: G-HC2PQ-1, signal_id: middlebox_blocks_unknown_keyshare, operator: eq, bool_value: true }
+  - { condition_id: RC-019, group_id: G-HC2PQ-1, signal_id: config_kex_class,                  operator: eq, text_value: pq_only }
+  - { condition_id: RC-020, group_id: G-HC2HY-1, signal_id: middlebox_blocks_unknown_keyshare, operator: eq, bool_value: true }
+  - { condition_id: RC-021, group_id: G-HC2HY-1, signal_id: config_kex_class,                  operator: eq, text_value: hybrid }
+  # C13: middlebox size limit + non-classical (larger ClientHello) -> penalize (inferred)
+  - { condition_id: RC-022, group_id: G-HC13MB-1, signal_id: middlebox_clienthello_size_limited, operator: eq, bool_value: true }
+  - { condition_id: RC-023, group_id: G-HC13MB-1, signal_id: config_kex_class,                   operator: ne, text_value: classical }
+  # C1: legacy middlebox present -> advise (structural; affects all configs equally)
+  - { condition_id: RC-024, group_id: G-HC1MB-1, signal_id: middlebox_legacy_tls12, operator: eq, bool_value: true }
