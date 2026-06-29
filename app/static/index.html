@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarShield — PQ-TLS Decision Advisor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <img src="/logo.jpeg" alt="StarShield" onerror="this.style.display='none'">
+  <div>
+    <div class="title">StarShield</div>
+    <div class="sub">PQ-TLS Decision Advisor &mdash; evidence-based, rule-driven, explainable</div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="cols">
+
+  <!-- LEFT: presets + form -->
+  <div>
+    <div class="card">
+      <h2>1 &middot; Pick a scenario</h2>
+      <div id="presets" class="presets"></div>
+      <div class="muted" style="margin-top:8px">One click loads a full environment. Or fine-tune below.</div>
+    </div>
+
+    <div class="card">
+      <h2>2 &middot; Environment</h2>
+      <div class="row2">
+        <div class="field"><label>Path MTU (bytes)</label><input id="mtu" type="number" value="1500"></div>
+        <div class="field"><label>RTT (ms)</label><input id="rtt_ms" type="number" value="50"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Packet loss (%)</label><input id="loss_pct" type="number" step="0.5" value="0"></div>
+        <div class="field"><label>Connection</label><select id="connection"><option value="full">First (full)</option><option value="resumed">Returning (resumed)</option></select></div>
+      </div>
+      <div class="field"><label>Deployment environment</label>
+        <select id="environment"><option value="production">Production</option><option value="internal">Internal / controlled</option><option value="testbed">Testbed</option></select>
+      </div>
+
+      <h3>Middlebox / proxy in path</h3>
+      <label class="toggle"><input id="mb_present" type="checkbox"> Middlebox present</label>
+      <label class="toggle"><input id="mb_block" type="checkbox"> Blocks unknown key-shares (&rarr; C2)</label>
+      <label class="toggle"><input id="mb_size" type="checkbox"> ClientHello size limit (&rarr; C13)</label>
+      <label class="toggle"><input id="mb_legacy" type="checkbox"> Legacy TLS 1.2-era (&rarr; C1)</label>
+
+      <details>
+        <summary>Advanced</summary>
+        <div class="field"><label>Policy</label><select disabled><option>Balanced (MVP)</option></select></div>
+        <div class="muted">Stack: modern (OpenSSL 3.5, all features). Multi-policy &amp; capability toggles = future work.</div>
+      </details>
+
+      <button class="btn" id="run" style="margin-top:14px">Get recommendation</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: results -->
+  <div id="results">
+    <div class="card"><span class="muted">Pick a scenario or set the environment, then press <b>Get recommendation</b>.</span></div>
+  </div>
+
+</div>
+
+<!-- Future development (static) -->
+<div class="card future">
+  <h2>Future development</h2>
+  <ul>
+    <li><b>Automatic scanner</b> — measure the live environment (OpenSSL + tcpdump + netem in Docker) instead of declaring it; emit findings &rarr; candidate causes.</li>
+    <li><b>AI trained on the knowledge base</b> — learn from the experiment/KB corpus to deepen and personalise recommendations.</li>
+    <li><b>Deeper TLS protocol integration</b> — fold the advisor into the handshake/deployment pipeline.</li>
+    <li><b>Beyond MVP</b> — multi-policy (not only Balanced), QUIC transport, real-target scanning, fault-injection validation of C13.</li>
+  </ul>
+</div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
