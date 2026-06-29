@@ -179,3 +179,4 @@ capability_type:
   - auth_algorithm
   - tls_feature
   - transport_feature
+  - environment          # deployment-environment property (e.g. testbed vs production)

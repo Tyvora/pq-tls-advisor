@@ -1,0 +1,29 @@
+# StarShield Knowledge Base — reference_mitigation_links
+# Links a mitigation to its formal standard/draft/industry-doc reference.
+# Industry-practice-only mitigations rely on the mitigations.citation field and
+# are intentionally NOT given a formal reference link (no fabricated sources).
+schema_version: 1
+data_version: 1
+
+reference_mitigation_links:
+  - { ref_id: REF-IETF-MLKEM, mitigation_id: M-SINGLE-HYBRID-GROUP }
+  - { ref_id: REF-RFC8701,    mitigation_id: M-GREASE }
+  - { ref_id: REF-RFC7685,    mitigation_id: M-CLIENTHELLO-PADDING }
+  - { ref_id: REF-RFC8879,    mitigation_id: M-CERTIFICATE-COMPRESSION }
+  - { ref_id: REF-RFC7924,    mitigation_id: M-CACHED-INFORMATION }
+  - { ref_id: REF-RFC8446,    mitigation_id: M-MIDDLEBOX-COMPAT-MODE }
+  - { ref_id: REF-RFC8446,    mitigation_id: M-SESSION-RESUMPTION }
+  - { ref_id: REF-RFC8446,    mitigation_id: M-0RTT-EARLY-DATA }
+  - { ref_id: REF-RFC8446,    mitigation_id: M-ANTIREPLAY-TICKETS }
+  - { ref_id: REF-RFC9000,    mitigation_id: M-QUIC-TRANSPORT }
+  - { ref_id: REF-RFC9000,    mitigation_id: M-QUIC-RETRY-TOKEN }
+  - { ref_id: REF-RFC6928,    mitigation_id: M-TCP-IW10 }
+  - { ref_id: REF-IETF-HYBRID, mitigation_id: M-IETF-HYBRID-COMBINER }
+  - { ref_id: REF-IETF-HYBRID, mitigation_id: M-HYBRID-MODE-TRANSITION }
+  - { ref_id: REF-IETF-HYBRID, mitigation_id: M-HYBRID-FALLBACK-POLICY }
+  - { ref_id: REF-IANA-TLS,   mitigation_id: M-IANA-HYBRID-GROUPS }
+  - { ref_id: REF-NIST-ACVP,  mitigation_id: M-NIST-ACVP }
+  - { ref_id: REF-OPENSSL35,  mitigation_id: M-OPENSSL35-BASELINE }
+  - { ref_id: REF-OPENSSL35,  mitigation_id: M-OPTIMIZED-MLKEM-LIBS }
+  - { ref_id: REF-S2N,        mitigation_id: M-S2N-TLS }
+  - { ref_id: REF-OQS,        mitigation_id: M-OQS-PROVIDER }

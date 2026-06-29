@@ -1,7 +1,8 @@
 # StarShield Knowledge Base — problem_mitigation_relations
 # Each row reads literally: "<mitigation_id> <relation_type> <problem_id>".
-# Only relations to batch-2 problems (C2, C4, C13, C14). Relations to C3 (e.g.
-# Cert-Compression mitigates C3) are deferred until C3 is migrated.
+# Full causal coverage of C1..C14 (Batch 6B). A mitigation serving N problems
+# appears in N rows here (many-to-many), never as N mitigation entries.
+# relation_type taxonomy: see design/CORE_PROBLEMS.md §2.4.
 schema_version: 1
 data_version: 1
 
@@ -25,3 +26,70 @@ problem_mitigation_relations:
   - { pmr_id: PMR-010, mitigation_id: M-CLASSICAL-CERT-TRANSITION, problem_id: C4, relation_type: mitigates,              condition_note: "avoidance: C4 not applicable with classical cert" }
   - { pmr_id: PMR-011, mitigation_id: M-CERTIFICATE-COMPRESSION,   problem_id: C4, relation_type: conditionally_mitigates, condition_note: "low benefit for high-entropy PQ; measured ~ negligible" }
   - { pmr_id: PMR-012, mitigation_id: M-CACHED-INFORMATION,        problem_id: C4, relation_type: conditionally_mitigates, condition_note: "repeat connections only" }
+
+  # ---- C1 (TLS 1.3 structural ossification) ----
+  - { pmr_id: PMR-013, mitigation_id: M-MIDDLEBOX-COMPAT-MODE, problem_id: C1, relation_type: mitigates,                  condition_note: "disguises TLS 1.3 as a resumed 1.2 session" }
+  - { pmr_id: PMR-014, mitigation_id: M-GREASE,               problem_id: C1, relation_type: detects,                    condition_note: "" }
+  - { pmr_id: PMR-015, mitigation_id: M-GREASE,               problem_id: C1, relation_type: prevents_future_occurrence, condition_note: "" }
+  - { pmr_id: PMR-016, mitigation_id: M-STAGED-ROLLOUT,       problem_id: C1, relation_type: detects,                    condition_note: "canary deployment" }
+  - { pmr_id: PMR-017, mitigation_id: M-STAGED-ROLLOUT,       problem_id: C1, relation_type: reduces_impact,             condition_note: "" }
+
+  # ---- C2 (key-share rejection) — additional ----
+  - { pmr_id: PMR-018, mitigation_id: M-RESTRICT-PQONLY-INTERNAL, problem_id: C2, relation_type: mitigates,       condition_note: "avoidance; PQ-only restricted to controlled envs" }
+  - { pmr_id: PMR-019, mitigation_id: M-HYBRID-FALLBACK-POLICY,   problem_id: C2, relation_type: reduces_impact,   condition_note: "PQ-only; advertise both classical and PQ groups" }
+
+  # ---- C3 (certificate chain & ancillary expansion) ----
+  - { pmr_id: PMR-020, mitigation_id: M-CERT-CHAIN-MINIMIZATION, problem_id: C3, relation_type: mitigates,               condition_note: "" }
+  - { pmr_id: PMR-021, mitigation_id: M-CERTIFICATE-COMPRESSION, problem_id: C3, relation_type: mitigates,               condition_note: "chain redundancy compresses well" }
+  - { pmr_id: PMR-022, mitigation_id: M-CACHED-INFORMATION,      problem_id: C3, relation_type: conditionally_mitigates, condition_note: "repeat connections only" }
+
+  # ---- C4 — additional ----
+  - { pmr_id: PMR-023, mitigation_id: M-MERKLE-TREE-CERTS, problem_id: C4, relation_type: reduces_impact, condition_note: "shared proof; fewer per-connection bytes; future scope" }
+  - { pmr_id: PMR-024, mitigation_id: M-SHORT-LIVED-CERTS, problem_id: C4, relation_type: reduces_impact, condition_note: "removes ancillary OCSP; limited effect on PQ object itself" }
+
+  # ---- C5 (RTT-dominated full-handshake latency) ----
+  - { pmr_id: PMR-025, mitigation_id: M-SESSION-RESUMPTION, problem_id: C5, relation_type: conditionally_mitigates, condition_note: "returning connections; not the first full handshake" }
+  - { pmr_id: PMR-026, mitigation_id: M-0RTT-EARLY-DATA,    problem_id: C5, relation_type: reduces_impact,         condition_note: "app-data startup" }
+  - { pmr_id: PMR-027, mitigation_id: M-EDGE-TERMINATION,   problem_id: C5, relation_type: reduces_impact,         condition_note: "shortens RTT to the TLS endpoint" }
+  - { pmr_id: PMR-028, mitigation_id: M-QUIC-TRANSPORT,     problem_id: C5, relation_type: conditionally_mitigates, condition_note: "lower latency slope; out of MVP" }
+  - { pmr_id: PMR-029, mitigation_id: M-SATELLITE-EDGE,     problem_id: C5, relation_type: reduces_impact,         condition_note: "edge subtype; satellite Known Gap; future scope" }
+
+  # ---- C6 (QUIC pre-validation budget) — future scope ----
+  - { pmr_id: PMR-030, mitigation_id: M-QUIC-RETRY-TOKEN,    problem_id: C6, relation_type: mitigates,               condition_note: "validates address; lifts the 3x limit" }
+  - { pmr_id: PMR-031, mitigation_id: M-CERTIFICATE-COMPRESSION, problem_id: C6, relation_type: conditionally_mitigates, condition_note: "smaller server flight fits the budget" }
+  - { pmr_id: PMR-032, mitigation_id: M-PADDED-QUIC-INITIAL, problem_id: C6, relation_type: reduces_impact,         condition_note: "raises the server send budget" }
+
+  # ---- C7 (packet-loss amplification) ----
+  - { pmr_id: PMR-033, mitigation_id: M-SESSION-RESUMPTION,    problem_id: C7, relation_type: conditionally_mitigates, condition_note: "fewer packets on reconnect" }
+  - { pmr_id: PMR-034, mitigation_id: M-CERTIFICATE-COMPRESSION, problem_id: C7, relation_type: reduces_impact,       condition_note: "smaller flight -> fewer packets exposed" }
+  - { pmr_id: PMR-035, mitigation_id: M-TCP-IW10,             problem_id: C7, relation_type: reduces_impact,         condition_note: "" }
+  - { pmr_id: PMR-036, mitigation_id: M-QUIC-TRANSPORT,       problem_id: C7, relation_type: conditionally_mitigates, condition_note: "independent stream loss recovery; out of MVP" }
+  - { pmr_id: PMR-037, mitigation_id: M-EDGE-TERMINATION,     problem_id: C7, relation_type: reduces_impact,         condition_note: "shortens the lossy path" }
+
+  # ---- C8 (PQ compute cost) ----
+  - { pmr_id: PMR-038, mitigation_id: M-OPTIMIZED-MLKEM-LIBS, problem_id: C8, relation_type: mitigates,      condition_note: "" }
+  - { pmr_id: PMR-039, mitigation_id: M-CPU-ACCEL,           problem_id: C8, relation_type: reduces_impact, condition_note: "" }
+
+  # ---- C9 (0-RTT early-data replay) ----
+  - { pmr_id: PMR-040, mitigation_id: M-ANTIREPLAY-TICKETS, problem_id: C9, relation_type: mitigates,                  condition_note: "single-use session tickets" }
+  - { pmr_id: PMR-041, mitigation_id: M-APP-IDEMPOTENCY,    problem_id: C9, relation_type: mitigates,                  condition_note: "" }
+  - { pmr_id: PMR-042, mitigation_id: M-APP-IDEMPOTENCY,    problem_id: C9, relation_type: prevents_future_occurrence, condition_note: "" }
+  - { pmr_id: PMR-043, mitigation_id: M-0RTT-EARLY-DATA,    problem_id: C9, relation_type: introduces,                 condition_note: "enabling 0-RTT (a C5 mitigation) introduces replay risk" }
+
+  # ---- C10 (hybrid composition uncertainty) ----
+  - { pmr_id: PMR-044, mitigation_id: M-IETF-HYBRID-COMBINER, problem_id: C10, relation_type: mitigates,          condition_note: "vetted concatenation combiner" }
+  - { pmr_id: PMR-045, mitigation_id: M-IANA-HYBRID-GROUPS,   problem_id: C10, relation_type: provides_assurance, condition_note: "standardized, interoperable, vetted" }
+
+  # ---- C11 (no classical hedge) ----
+  - { pmr_id: PMR-046, mitigation_id: M-HYBRID-MODE-TRANSITION, problem_id: C11, relation_type: mitigates,          condition_note: "restores the classical hedge" }
+  - { pmr_id: PMR-047, mitigation_id: M-NIST-ACVP,             problem_id: C11, relation_type: provides_assurance, condition_note: "validates implementation; does NOT restore a classical hedge" }
+
+  # ---- C12 (ecosystem & operational maturity) ----
+  - { pmr_id: PMR-048, mitigation_id: M-OPENSSL35-BASELINE, problem_id: C12, relation_type: reduces_impact,     condition_note: "production-ready PQ baseline" }
+  - { pmr_id: PMR-049, mitigation_id: M-OPENSSL35-BASELINE, problem_id: C12, relation_type: provides_assurance, condition_note: "LTS, vetted" }
+  - { pmr_id: PMR-050, mitigation_id: M-S2N-TLS,            problem_id: C12, relation_type: reduces_impact,     condition_note: "ML-KEM production support" }
+  - { pmr_id: PMR-051, mitigation_id: M-OQS-PROVIDER,       problem_id: C12, relation_type: reduces_impact,     condition_note: "testbed only" }
+  - { pmr_id: PMR-052, mitigation_id: M-STAGED-ROLLOUT,     problem_id: C12, relation_type: reduces_impact,     condition_note: "DP1 merge: staged internal deployment before public rollout" }
+
+  # ---- cross-problem 'worsens' edges (mitigation introduces a different problem) ----
+  - { pmr_id: PMR-053, mitigation_id: M-QUIC-RETRY-TOKEN, problem_id: C5, relation_type: worsens, condition_note: "QUIC Retry adds a round trip" }

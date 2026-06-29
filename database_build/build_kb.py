@@ -222,10 +222,23 @@ def validate_structural(data, enums, cols, mode):
         if cells != required:
             errs.append(f"strict: applicability must be the full CFG x C cartesian "
                         f"(missing {len(required - cells)}, extra {len(cells - required)})")
-        # mitigation manifest guard (full 61 in Batch 6B); keeps strict from passing early
-        nmit = len(pkset("mitigations", "mitigation_id"))
-        if nmit != 61:
-            errs.append(f"strict: expected 61 mitigations migrated, got {nmit} (Batch 6B)")
+        # mitigation manifest guard. Count is derived from the CLOSED CORE_PROBLEMS.md
+        # §3 (35 unique causal mitigations), NOT from the deprecated problems_matrix.json
+        # raw 61 (= 22 records x 3 modes, mode-specific duplication the design collapsed).
+        # A mitigation serving N problems is ONE row with N many-to-many relations.
+        # See design/BATCH6B_MITIGATION_MANIFEST.md.
+        EXPECT_MITIGATIONS = 35
+        mits = pkset("mitigations", "mitigation_id")
+        nmit = len(mits)
+        if nmit != EXPECT_MITIGATIONS:
+            errs.append(f"strict: expected {EXPECT_MITIGATIONS} mitigations (per "
+                        f"BATCH6B_MITIGATION_MANIFEST.md), got {nmit}")
+        # completeness: every migrated mitigation must serve at least one problem
+        # (no orphan mitigation rows) — strict PASS means "complete & honest", not a count.
+        related = {r["mitigation_id"] for r in data.get("problem_mitigation_relations", [])}
+        orphans = mits - related
+        if orphans:
+            errs.append(f"strict: mitigations with no problem relation: {sorted(orphans)}")
         if fwd:
             errs.append(f"strict: unresolved forward references {fwd}")
     return errs, fwd

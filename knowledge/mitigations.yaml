@@ -1,5 +1,8 @@
-# StarShield Knowledge Base — mitigations (batch 2 subset for C2/C4/C13/C14)
-# Stable IDs retained for later batches. status uses machine-safe enum values.
+# StarShield Knowledge Base — mitigations
+# Full causal set (35) derived from the CLOSED design/CORE_PROBLEMS.md §3, not from
+# the deprecated problems_matrix.json raw 61 (mode-specific duplication collapsed).
+# A mitigation serving N problems is ONE row + N many-to-many relations.
+# See design/BATCH6B_MITIGATION_MANIFEST.md. status = machine-safe enum values.
 schema_version: 1
 data_version: 1
 
@@ -44,3 +47,117 @@ mitigations:
     name: TLS Cached Information Extension
     status: rfc
     citation: RFC 7924
+
+  # ---- Batch 6B: new causal mitigations (11-35 in the manifest) ----
+  # C2 (key-share rejection) — additional handling
+  - mitigation_id: M-RESTRICT-PQONLY-INTERNAL
+    name: Restrict PQ-only to internal / controlled environments
+    status: industry_practice
+    citation: Industry deployment practice
+  - mitigation_id: M-HYBRID-FALLBACK-POLICY
+    name: Hybrid fallback server policy (advertise both classical and PQ groups)
+    status: ietf_draft
+    citation: IETF hybrid key-exchange guidance
+  # C11 (no classical hedge)
+  - mitigation_id: M-HYBRID-MODE-TRANSITION
+    name: Use hybrid mode during the transition period
+    status: ietf_draft
+    citation: IETF hybrid key-exchange rationale
+  - mitigation_id: M-NIST-ACVP
+    name: NIST ACVP validation testing
+    status: industry_practice
+    citation: NIST Automated Cryptographic Validation Program
+  # C1 (TLS 1.3 structural ossification)
+  - mitigation_id: M-MIDDLEBOX-COMPAT-MODE
+    name: Middlebox Compatibility Mode (fake session_id + ChangeCipherSpec)
+    status: rfc
+    citation: RFC 8446 Appendix D.4
+  # C3 (certificate chain expansion)
+  - mitigation_id: M-CERT-CHAIN-MINIMIZATION
+    name: Certificate Chain Minimization
+    status: industry_practice
+    citation: Industry deployment practice
+  # C4 (PQ authentication flight inflation)
+  - mitigation_id: M-MERKLE-TREE-CERTS
+    name: Merkle Tree Certificates
+    status: research_draft
+    citation: Merkle Tree Certificates draft / research
+  - mitigation_id: M-SHORT-LIVED-CERTS
+    name: Short-lived certificates (no OCSP)
+    status: industry_practice
+    citation: Industry deployment practice
+  # C5 / C7 (latency & loss)
+  - mitigation_id: M-SESSION-RESUMPTION
+    name: Session Resumption (PSK)
+    status: rfc
+    citation: RFC 8446 §2.2
+  - mitigation_id: M-0RTT-EARLY-DATA
+    name: 0-RTT Early Data
+    status: rfc
+    citation: RFC 8446 §2.3
+  - mitigation_id: M-EDGE-TERMINATION
+    name: CDN / Edge Termination
+    status: industry_practice
+    citation: Industry deployment practice
+  - mitigation_id: M-QUIC-TRANSPORT
+    name: QUIC transport
+    status: rfc
+    citation: RFC 9000
+  - mitigation_id: M-SATELLITE-EDGE
+    name: Satellite-local Edge Termination (edge subtype)
+    status: research_industry_practice
+    citation: Research / industry practice (satellite Known Gap)
+  # C6 (QUIC anti-amplification) — future scope
+  - mitigation_id: M-QUIC-RETRY-TOKEN
+    name: QUIC Retry / Address Validation Token
+    status: rfc
+    citation: RFC 9000 §8
+  - mitigation_id: M-PADDED-QUIC-INITIAL
+    name: Client sends padded QUIC Initial
+    status: industry_practice
+    citation: Industry deployment practice
+  # C7 (packet-loss amplification)
+  - mitigation_id: M-TCP-IW10
+    name: Tuned TCP Initial Congestion Window (IW10)
+    status: rfc
+    citation: RFC 6928
+  # C8 (PQ compute cost)
+  - mitigation_id: M-OPTIMIZED-MLKEM-LIBS
+    name: Optimized ML-KEM libraries (compute)
+    status: industry_practice
+    citation: OpenSSL 3.5 / s2n-tls / liboqs
+  - mitigation_id: M-CPU-ACCEL
+    name: CPU instruction-set acceleration (AVX2, ARM NEON, SHA extensions)
+    status: industry_practice
+    citation: Industry deployment practice
+  # C9 (0-RTT replay)
+  - mitigation_id: M-ANTIREPLAY-TICKETS
+    name: Server-side anti-replay (single-use session tickets)
+    status: rfc
+    citation: RFC 8446 §8
+  - mitigation_id: M-APP-IDEMPOTENCY
+    name: Application-layer idempotency enforcement
+    status: industry_practice
+    citation: Industry deployment practice
+  # C10 (hybrid composition uncertainty)
+  - mitigation_id: M-IETF-HYBRID-COMBINER
+    name: IETF Hybrid Key Exchange construction (concatenation combiner)
+    status: ietf_draft
+    citation: draft-ietf-tls-hybrid-design
+  - mitigation_id: M-IANA-HYBRID-GROUPS
+    name: IANA-assigned named hybrid groups (X25519MLKEM768, SecP256r1MLKEM768)
+    status: ietf_draft
+    citation: IANA TLS Supported Groups registry
+  # C12 (ecosystem & operational maturity)
+  - mitigation_id: M-OPENSSL35-BASELINE
+    name: OpenSSL 3.5 LTS as a production-ready PQ baseline
+    status: industry_practice
+    citation: OpenSSL 3.5 documentation
+  - mitigation_id: M-S2N-TLS
+    name: AWS s2n-tls with ML-KEM production support
+    status: industry_practice
+    citation: AWS s2n-tls documentation
+  - mitigation_id: M-OQS-PROVIDER
+    name: OQS-Provider + OpenSSL for testbeds
+    status: industry_practice
+    citation: Open Quantum Safe documentation

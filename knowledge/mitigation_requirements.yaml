@@ -1,0 +1,54 @@
+# StarShield Knowledge Base — mitigation requirements (Batch 6B)
+# Four typed requirement tables (NOT free text, NOT a relation_type). A mitigation
+# is only eligible for a configuration/context when its requirements are satisfied.
+# This is how "future_scope" is enforced WITHOUT a stored lifecycle column:
+# QUIC mitigations require transport=QUIC, so they are filtered out of the MVP
+# TCP-only configurations (CFG-A..F). See design/KNOWLEDGE_BASE_SCHEMA.md.
+schema_version: 1
+data_version: 1
+
+# ---- capability catalogue (referenced by mitigation_capability_requirements) ----
+capabilities:
+  - { capability_id: CAP-CERT-COMPRESSION, name: TLS Certificate Compression,    capability_type: tls_feature, description: "RFC 8879 compressed Certificate message" }
+  - { capability_id: CAP-CACHED-INFO,      name: TLS Cached Information Extension, capability_type: tls_feature, description: "RFC 7924 cached certificate state" }
+  - { capability_id: CAP-CH-PADDING,       name: ClientHello Padding Extension,   capability_type: tls_feature, description: "RFC 7685 ClientHello padding" }
+  - { capability_id: CAP-SESSION-RESUMPTION, name: PSK Session Resumption,        capability_type: tls_feature, description: "RFC 8446 §2.2 PSK resumption" }
+  - { capability_id: CAP-EARLY-DATA,       name: 0-RTT Early Data,                capability_type: tls_feature, description: "RFC 8446 §2.3 early data" }
+  - { capability_id: CAP-MIDDLEBOX-COMPAT, name: Middlebox Compatibility Mode,    capability_type: tls_feature, description: "RFC 8446 App. D.4 compatibility mode" }
+  - { capability_id: CAP-GREASE,           name: GREASE,                          capability_type: tls_feature, description: "RFC 8701 GREASE values" }
+  - { capability_id: CAP-HYBRID-GROUP,     name: Standardized hybrid KEX group,   capability_type: kex_algorithm, description: "IANA-named hybrid group (e.g. X25519MLKEM768)" }
+  - { capability_id: CAP-TESTBED-ENV,      name: Testbed / non-production environment, capability_type: environment, description: "Suitable only for testbeds, not production; production contexts do not provide this capability" }
+
+# ---- capability requirements (mitigation needs a TLS/KEX feature) ----
+mitigation_capability_requirements:
+  - { mitigation_id: M-CERTIFICATE-COMPRESSION, capability_id: CAP-CERT-COMPRESSION }
+  - { mitigation_id: M-CACHED-INFORMATION,      capability_id: CAP-CACHED-INFO }
+  - { mitigation_id: M-CLIENTHELLO-PADDING,     capability_id: CAP-CH-PADDING }
+  - { mitigation_id: M-SESSION-RESUMPTION,      capability_id: CAP-SESSION-RESUMPTION }
+  - { mitigation_id: M-0RTT-EARLY-DATA,         capability_id: CAP-EARLY-DATA }
+  - { mitigation_id: M-MIDDLEBOX-COMPAT-MODE,   capability_id: CAP-MIDDLEBOX-COMPAT }
+  - { mitigation_id: M-GREASE,                  capability_id: CAP-GREASE }
+  - { mitigation_id: M-SINGLE-HYBRID-GROUP,     capability_id: CAP-HYBRID-GROUP }
+  - { mitigation_id: M-HYBRID-MODE-TRANSITION,  capability_id: CAP-HYBRID-GROUP }
+  - { mitigation_id: M-IETF-HYBRID-COMBINER,    capability_id: CAP-HYBRID-GROUP }
+  - { mitigation_id: M-IANA-HYBRID-GROUPS,      capability_id: CAP-HYBRID-GROUP }
+  # OQS-Provider is testbed-only -> requires a non-production environment, so it is
+  # filtered out of production recommendations (does not rely on free-text condition_note).
+  - { mitigation_id: M-OQS-PROVIDER,            capability_id: CAP-TESTBED-ENV }
+
+# ---- transport requirements (QUIC-only mitigations -> excluded from MVP TCP configs) ----
+mitigation_transport_requirements:
+  - { mitigation_id: M-QUIC-TRANSPORT,     transport_profile_id: QUIC }
+  - { mitigation_id: M-QUIC-RETRY-TOKEN,   transport_profile_id: QUIC }
+  - { mitigation_id: M-PADDED-QUIC-INITIAL, transport_profile_id: QUIC }
+
+# ---- connection-state requirements (only meaningful on resumed connections) ----
+mitigation_connection_state_requirements:
+  - { mitigation_id: M-SESSION-RESUMPTION, connection_state: resumed }
+  - { mitigation_id: M-0RTT-EARLY-DATA,    connection_state: resumed }
+  - { mitigation_id: M-ANTIREPLAY-TICKETS, connection_state: resumed }
+
+# ---- mitigation prerequisites (one mitigation depends on another) ----
+mitigation_mitigation_requirements:
+  # 0-RTT early data needs a PSK established by session resumption
+  - { mitigation_id: M-0RTT-EARLY-DATA, required_mitigation_id: M-SESSION-RESUMPTION }
