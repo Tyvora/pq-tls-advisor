@@ -14,7 +14,8 @@ data the engine will, without re-implementing the logic.
 import argparse, os, sqlite3, sys, glob, itertools, tempfile
 import yaml
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)        # repo root; knowledge/ and database/ live here
 KDIR = os.path.join(ROOT, "knowledge")
 SCHEMA = os.path.join(ROOT, "database", "schema.sql")
 EMPIRICAL = {"direct", "fault_injection", "indirect"}

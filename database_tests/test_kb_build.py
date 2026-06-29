@@ -4,12 +4,12 @@ StarShield — Batch 4 end-to-end test: YAML -> validation -> SQLite -> rule
 evaluation -> explainable decision. Cases read rows from SQLite and evaluate
 them with build_kb's own helpers (no duplicated logic).
 
-Run:  python tests/test_kb_build.py     (also importable by pytest)
+Run:  python database_tests/test_kb_build.py     (also importable by pytest)
 """
 import os, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import tests.build_kb as kb
+import database_build.build_kb as kb
 
 
 def _build_partial_db():
