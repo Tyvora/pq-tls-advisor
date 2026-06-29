@@ -120,17 +120,31 @@ def _bucket_mitigations(conn, problem_ids, context, caps):
     return {k: v for k, v in buckets.items() if v}
 
 
-def _build_state(kex_class, mb, ch_bytes, mtu):
+def _c14_effect(kex_class, ch_bytes, mtu, loss):
+    """C14 severity is graded by the EVALUATION CONTEXT (design: low MTU / high loss
+    increase severity), NOT binary. Multi-segment at a standard, lossless path caused
+    no measured failure -> advisory; it becomes a real penalty only under constraint."""
+    if kex_class == "classical":
+        return None, None
+    if ch_bytes <= (mtu - TCP_OVERHEAD):
+        return None, None                       # fits one segment
+    if mtu <= 1280 or loss >= 3:
+        return "penalize", "strong"
+    if mtu < 1500 or loss > 0:
+        return "penalize", "light"
+    return "advise", None                       # multi-segment but benign at standard MTU
+
+
+def _build_state(kex_class, mb, fallback_enabled):
     mb = mb or {}
     return {
         "config_kex_class": kex_class,
         "provides_pq_key_establishment": kex_class != "classical",
         "problem_applicable": True,
-        "large_handshake_success": True,                       # declared: config is deployable
-        "clienthello_multisegment_observed": ch_bytes > (mtu - TCP_OVERHEAD),
         "middlebox_blocks_unknown_keyshare": bool(mb.get("blocks_unknown_keyshare")),
         "middlebox_clienthello_size_limited": bool(mb.get("clienthello_size_limit")),
         "middlebox_legacy_tls12": bool(mb.get("legacy_tls12")),
+        "classical_fallback_enabled": bool(fallback_enabled),
     }
 
 
@@ -139,24 +153,28 @@ def assess_config(conn, cfg, context, ch_map, caps):
         "SELECT k.kex_class FROM configurations c JOIN kex_profiles k "
         "ON c.kex_profile_id=k.kex_profile_id WHERE c.config_id=?", (cfg["config_id"],)).fetchone()[0]
     ch_bytes = ch_map.get(kex_class, ch_map["classical"])
+    mtu, loss = context.get("mtu", 1500), context.get("loss_pct", 0)
     mb = context.get("middlebox") if context.get("middlebox", {}).get("present") else {}
-    state = _build_state(kex_class, mb, ch_bytes, context.get("mtu", 1500))
+    state = _build_state(kex_class, mb, context.get("fallback"))
 
     probs = conn.execute(
         "SELECT a.problem_id, p.title FROM configuration_problem_applicability a "
         "JOIN core_problems p USING(problem_id) WHERE a.config_id=? "
         "AND a.applicability IN ('applies','minimal') ORDER BY a.problem_id", (cfg["config_id"],)).fetchall()
 
-    problems, excluded, penalties, advisories = [], False, [], []
+    problems, excluded, penalties, advisories, weight = [], False, [], [], 0
     for pid, title in probs:
-        effect = R.handling_effect(conn, pid, "balanced", state)
+        if pid == "C14":                                   # graded by evaluation context, not KB binary rule
+            effect, sev = _c14_effect(kex_class, ch_bytes, mtu, loss)
+        else:
+            effect, sev = R.handling_effect(conn, pid, "balanced", state), None
         kind, badge = _badge_for_problem(conn, pid)
-        problems.append({"id": pid, "title": title, "effect": effect,
+        problems.append({"id": pid, "title": title, "effect": effect, "severity": sev,
                          "provenance": kind, "badge": badge})
         if effect == "exclude":
             excluded = True
         elif effect == "penalize":
-            penalties.append(pid)
+            penalties.append(pid); weight += 2 if sev == "strong" else 1
         elif effect == "advise":
             advisories.append(pid)
 
@@ -168,8 +186,8 @@ def assess_config(conn, cfg, context, ch_map, caps):
     mitig = _bucket_mitigations(conn, [p[0] for p in probs], context, caps)
     return {"config_id": cfg["config_id"], "role": cfg["role"], "kex_class": kex_class,
             "viable": viable, "excluded": excluded, "tier": tier,
-            "ch_bytes": ch_bytes, "ch_multisegment": state["clienthello_multisegment_observed"],
-            "penalties": penalties, "advisories": advisories,
+            "ch_bytes": ch_bytes, "ch_multisegment": ch_bytes > (mtu - TCP_OVERHEAD),
+            "penalties": penalties, "advisories": advisories, "penalty_weight": weight,
             "problems": problems, "mitigations": mitig}
 
 
@@ -189,15 +207,31 @@ def recommend(context=None):
     for a in assessed:
         a["_pref"] = pref_wins(a["config_id"])
     assessed.sort(key=lambda a: (not a["viable"], TIER_RANK[a["tier"]],
-                                 len(a["penalties"]), -a["_pref"]))
+                                 a["penalty_weight"], -a["_pref"]))
     for a in assessed:
         a.pop("_pref", None)
     recommended = next((a for a in assessed if a["viable"]), None)
+    any_excluded = any(a["excluded"] for a in assessed)
     conn.close()
+
+    # verdict label: distinguishes a true green light from "best viable PQ option"
+    # and from a classical "operational fallback" forced by incompatibility.
+    if not recommended:
+        verdict = "none"
+    elif recommended["tier"] == "recommended":
+        verdict = "recommended"
+    elif recommended["tier"] == "conditional":
+        verdict = "best_viable_pq"
+    elif recommended["kex_class"] == "classical" and any_excluded:
+        verdict = "operational_fallback"
+    else:
+        verdict = "baseline"
+
     return {
         "policy": "balanced",
         "context": context,
         "recommended": recommended["config_id"] if recommended else None,
+        "verdict": verdict,
         "configurations": assessed,
         "assumptions": [
             "Advisor reasons over our knowledge base; it does NOT live-scan (future work).",

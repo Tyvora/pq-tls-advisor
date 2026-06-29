@@ -36,6 +36,7 @@ class Context(BaseModel):
     loss_pct: float = 0
     connection: str = "full"          # full | resumed
     environment: str = "production"   # production | internal | testbed
+    fallback: bool = False            # classical fallback / compatibility key-share
     middlebox: Middlebox = Middlebox()
 
 

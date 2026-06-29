@@ -43,10 +43,18 @@ rule_conditions:
   # C2: blocked key-share + PQ-only (no fallback) -> exclude ; + hybrid (fallback) -> penalize
   - { condition_id: RC-018, group_id: G-HC2PQ-1, signal_id: middlebox_blocks_unknown_keyshare, operator: eq, bool_value: true }
   - { condition_id: RC-019, group_id: G-HC2PQ-1, signal_id: config_kex_class,                  operator: eq, text_value: pq_only }
-  - { condition_id: RC-020, group_id: G-HC2HY-1, signal_id: middlebox_blocks_unknown_keyshare, operator: eq, bool_value: true }
-  - { condition_id: RC-021, group_id: G-HC2HY-1, signal_id: config_kex_class,                  operator: eq, text_value: hybrid }
+  # hybrid + blocking middlebox: WITHOUT classical fallback -> exclude (hybrid key-share is also unknown/large)
+  - { condition_id: RC-020, group_id: G-HC2HY-NOFB-1, signal_id: middlebox_blocks_unknown_keyshare, operator: eq, bool_value: true }
+  - { condition_id: RC-021, group_id: G-HC2HY-NOFB-1, signal_id: config_kex_class,                  operator: eq, text_value: hybrid }
+  - { condition_id: RC-027, group_id: G-HC2HY-NOFB-1, signal_id: classical_fallback_enabled,        operator: eq, bool_value: false }
+  # hybrid + blocking middlebox: WITH classical fallback -> penalize (recoverable)
+  - { condition_id: RC-028, group_id: G-HC2HY-FB-1, signal_id: middlebox_blocks_unknown_keyshare, operator: eq, bool_value: true }
+  - { condition_id: RC-029, group_id: G-HC2HY-FB-1, signal_id: config_kex_class,                  operator: eq, text_value: hybrid }
+  - { condition_id: RC-030, group_id: G-HC2HY-FB-1, signal_id: classical_fallback_enabled,        operator: eq, bool_value: true }
   # C13: middlebox size limit + non-classical (larger ClientHello) -> penalize (inferred)
   - { condition_id: RC-022, group_id: G-HC13MB-1, signal_id: middlebox_clienthello_size_limited, operator: eq, bool_value: true }
   - { condition_id: RC-023, group_id: G-HC13MB-1, signal_id: config_kex_class,                   operator: ne, text_value: classical }
   # C1: legacy middlebox present -> advise (structural; affects all configs equally)
   - { condition_id: RC-024, group_id: G-HC1MB-1, signal_id: middlebox_legacy_tls12, operator: eq, bool_value: true }
+  # C4: PQ (ML-DSA) authentication flight inflation -> penalize wherever C4 applies
+  - { condition_id: RC-031, group_id: G-HC4-1, signal_id: problem_applicable, operator: eq, bool_value: true }

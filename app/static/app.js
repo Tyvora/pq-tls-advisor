@@ -46,11 +46,12 @@ function applyPreset(c){
   const m = c.middlebox || {};
   $('mb_present').checked = !!m.present; $('mb_block').checked = !!m.blocks_unknown_keyshare;
   $('mb_size').checked = !!m.clienthello_size_limit; $('mb_legacy').checked = !!m.legacy_tls12;
+  $('mb_fallback').checked = !!c.fallback;
 }
 
 function gatherContext(){
   return { mtu:+$('mtu').value, rtt_ms:+$('rtt_ms').value, loss_pct:+$('loss_pct').value,
-    connection:$('connection').value, environment:$('environment').value,
+    connection:$('connection').value, environment:$('environment').value, fallback:$('mb_fallback').checked,
     middlebox:{ present:$('mb_present').checked, blocks_unknown_keyshare:$('mb_block').checked,
                 clienthello_size_limit:$('mb_size').checked, legacy_tls12:$('mb_legacy').checked } };
 }
@@ -66,12 +67,23 @@ function render(r, selectedId){
   const sel = r.configurations.find(a => a.config_id === selectedId) || rec;
   const tc = (rec && rec.tier) ? rec.tier : 'none';
 
+  const VKEY = r.verdict || 'none';
+  const VCOLOR = {recommended:'#16a34a', best_viable_pq:'#d97706', operational_fallback:'#dc2626', baseline:'#64748b', none:'#dc2626'};
+  const VCLASS = {recommended:'recommended', best_viable_pq:'conditional', operational_fallback:'none', baseline:'baseline', none:'none'};
+  const VTEXT = {
+    recommended:'موصى به لهذه البيئة (ضوء أخضر).',
+    best_viable_pq:'أفضل خيار PQ قابل للنشر — مشروط؛ عالِج العقوبات أدناه قبل الاعتماد.',
+    operational_fallback:'بديل تشغيلي — كل خيارات PQ مستبعدة في بيئتك؛ هذا ليس توصية أمنية أولى. راجع الأسباب أدناه.',
+    baseline:'أساسي — يعمل لكن بلا حماية كمية (PQ).',
+    none:'لا يوجد تكوين صالح لهذه البيئة.'};
+
   let html = '';
-  html += `<div class="card"><h2>التكوين الموصى به</h2><div class="rec">
+  html += `<div class="card" style="border-inline-start:5px solid ${VCOLOR[VKEY]}"><h2>التكوين الموصى به</h2><div class="rec">
       <div class="big">${r.recommended || '—'}</div>
       <div><span class="tier ${tc}">${rec ? tierAr(rec.tier) : 'غير متاح'}</span>
       <div class="muted">${rec ? rec.role+' · '+rec.kex_class : ''}</div></div>
-      <div class="muted" style="margin-inline-start:auto">السياسة: <b>Balanced</b></div></div></div>`;
+      <div class="muted" style="margin-inline-start:auto">السياسة: <b>Balanced</b></div></div>
+      <div class="verdict ${VCLASS[VKEY]}">${VTEXT[VKEY]}</div></div>`;
 
   html += `<div class="card"><h2>ليش هذا &mdash; وليش ليس الباقي</h2>`;
   r.configurations.forEach(a => {
