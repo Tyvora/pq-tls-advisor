@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarShield - مستشار قرار PQ-TLS</title>
+<link rel="stylesheet" href="/advisor/style.css">
+</head>
+<body>
+<div class="science-bg" aria-hidden="true"></div>
+
+<header class="hero">
+  <nav class="topbar" aria-label="StarShield navigation">
+    <button class="menu-btn" type="button" aria-label="القائمة"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="brand">
+    <img src="/advisor/logo.jpeg" alt="StarShield" onerror="this.style.display='none'">
+    <div class="brand-copy">
+      <div class="title">StarShield</div>
+      <div class="sub">مستشار قرارات حوار حاسمة - موجهة للنشر الفضائي</div>
+    </div>
+  </div>
+
+</header>
+
+<main class="wrap">
+  <section class="card stage-card presets-card reveal">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">بيئة النشر</p>
+        <h2>اختر سيناريو جاهز</h2>
+      </div>
+      <span class="head-icon">ENV</span>
+    </div>
+    <div id="presets" class="presets"></div>
+    <p class="muted">ضغطة واحدة تحمل بيئة كاملة. أو عدل يدويا تحت.</p>
+  </section>
+
+  <div class="cols">
+    <section class="card input-card reveal">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">المدخلات والتكوين</p>
+          <h2>بيئة القرار</h2>
+        </div>
+        <span class="head-icon">CFG</span>
+      </div>
+
+      <div class="row2">
+        <div class="field"><label>MTU المسار (بايت)</label><input id="mtu" type="number" value="1500"></div>
+        <div class="field"><label>زمن الرحلة RTT (ms)</label><input id="rtt_ms" type="number" value="50"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>فقدان الحزم (%)</label><input id="loss_pct" type="number" step="0.5" value="0"></div>
+        <div class="field"><label>الاتصال</label><select id="connection"><option value="full">أول اتصال (full)</option><option value="resumed">عائد (resumed)</option></select></div>
+      </div>
+      <div class="field"><label>بيئة النشر</label>
+        <select id="environment"><option value="production">إنتاج</option><option value="internal">داخلي / متحكم</option><option value="testbed">مختبر (testbed)</option></select>
+      </div>
+
+      <h3>Middlebox / proxy في المسار</h3>
+      <div class="toggle-grid">
+        <label class="toggle"><input id="mb_present" type="checkbox"> <span>يوجد middlebox</span></label>
+        <label class="toggle"><input id="mb_block" type="checkbox"> <span>يحجب key-shares مجهولة (&larr; C2)</span></label>
+        <label class="toggle"><input id="mb_size" type="checkbox"> <span>حد لحجم ClientHello (&larr; C13)</span></label>
+        <label class="toggle"><input id="mb_legacy" type="checkbox"> <span>قديم (TLS 1.2) (&larr; C1)</span></label>
+      </div>
+      <label class="toggle fallback-toggle"><input id="mb_fallback" type="checkbox"> <span>تفعيل fallback كلاسيكي للتوافق (يبقي الهجين ممكنا رغم الحجب)</span></label>
+
+      <details class="advanced">
+        <summary>إعدادات متقدمة</summary>
+        <div class="field"><label>السياسة</label><select disabled><option>Balanced (MVP)</option></select></div>
+        <div class="muted">الـstack: حديث (OpenSSL 3.5، كل الميزات). تعدد السياسات وتبديل القدرات = عمل مستقبلي.</div>
+      </details>
+
+      <button class="btn" id="run" type="button">احسب كل التوصيات</button>
+    </section>
+
+    <section id="results" class="results-shell reveal" aria-live="polite">
+      <div class="card empty-state">
+        <span class="muted">اختر سيناريو أو اضبط البيئة، ثم اضغط <b>احسب كل التوصيات</b>.</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>StarShield - مستشار قرارات حوار حاسمة للنشر الفضائي</span>
+  <img src="/advisor/logo.jpeg" alt="" aria-hidden="true" onerror="this.style.display='none'">
+</footer>
+
+<script src="/advisor/app.js"></script>
+</body>
+</html>
