@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>StarShield — قاعدة المعرفة | Knowledge Base</title>
+<style>
+  :root { --ink:#1a2230; --muted:#5c6470; --line:#dfe3ea; --bg:#f6f8fb; }
+  * { box-sizing:border-box; }
+  body { font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--ink);
+         background:var(--bg); margin:0; padding:28px; }
+  .sheet { max-width:1180px; margin:0 auto; background:#fff; border:1px solid var(--line);
+           border-radius:14px; padding:30px 34px; box-shadow:0 6px 24px rgba(20,30,50,.06); }
+  header h1 { margin:0; font-size:26px; letter-spacing:.2px; }
+  header .en { direction:ltr; color:var(--muted); font-size:14px; margin-top:2px; }
+  header .lead { margin:12px 0 0; color:var(--muted); font-size:14px; line-height:1.7; }
+  .cards { display:grid; grid-template-columns:repeat(8,1fr); gap:10px; margin:22px 0 8px; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:10px;
+          padding:12px 8px; text-align:center; }
+  .card .num { font-size:24px; font-weight:700; color:#12315e; }
+  .card .lab-ar { font-size:12px; margin-top:3px; }
+  .card .lab-en { font-size:10px; color:var(--muted); direction:ltr; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin:16px 0 6px;
+            padding:12px 14px; background:var(--bg); border:1px solid var(--line); border-radius:10px; }
+  .lg { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .chip { display:inline-flex; width:22px; height:20px; align-items:center; justify-content:center;
+          border-radius:5px; font-weight:700; font-size:11px; }
+  .lg-en { direction:ltr; color:var(--muted); font-size:10px; }
+  .sec { margin:26px 0 10px; font-size:15px; font-weight:700; }
+  .sec .en { direction:ltr; color:var(--muted); font-weight:400; font-size:12px; }
+  .matrix-wrap { overflow-x:auto; direction:ltr; border:1px solid var(--line); border-radius:10px; }
+  table.m { border-collapse:collapse; font-size:11px; }
+  table.m th, table.m td { border:1px solid #eceef2; }
+  th.corner { position:sticky; left:0; z-index:3; background:#fff; min-width:220px;
+              text-align:left; vertical-align:bottom; padding:6px; color:var(--muted); }
+  th.mh { height:120px; width:24px; padding:0; background:#fbfcfe; }
+  th.mh .rot { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap;
+               font-weight:600; font-size:10px; padding:6px 2px; color:#33405a; }
+  th.rowh { position:sticky; left:0; z-index:2; background:#fff; text-align:left;
+            min-width:220px; max-width:220px; padding:5px 8px; }
+  th.rowh .pid { font-weight:700; color:#12315e; margin-right:6px; }
+  th.rowh .ptitle { color:#33405a; font-weight:400; }
+  tr.famrow th { background:#12315e; color:#fff; text-align:left; padding:6px 10px;
+                 font-size:12px; position:sticky; left:0; }
+  tr.famrow .fam-en { opacity:.75; font-weight:400; font-size:11px; }
+  td.c { text-align:center; font-weight:700; font-size:10px; width:24px; height:24px; }
+  td.e { background:#fcfcfd; }
+  footer { margin-top:20px; padding-top:14px; border-top:1px solid var(--line);
+           color:var(--muted); font-size:12px; display:flex; justify-content:space-between; }
+  footer .en { direction:ltr; }
+  @media print {
+    body { background:#fff; padding:0; }
+    .sheet { border:none; box-shadow:none; border-radius:0; max-width:none; }
+    .matrix-wrap { overflow:visible; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>StarShield — خريطة قاعدة المعرفة</h1>
+    <div class="en">Post-Quantum TLS Decision Knowledge Base — Problem × Mitigation Matrix</div>
+    <p class="lead">
+      قاعدة المعرفة تربط <b>14 مشكلة أساسية</b> (ضمن 6 عائلات)
+      بـ <b>35 حلّاً</b> عبر <b>53 علاقة صريحة</b> موزّعة على <b>8 أنواع</b> —
+      ليس كل حلّ مناسبًا: بعضها يُعالج، وبعضها يُفاقم أو يُدخل مشكلة جديدة.
+      <span style="direction:ltr;display:inline-block">(matrix density: 10.8% of 14×35 cells are active)</span>
+    </p>
+  </header>
+
+  <div class="cards"><div class="card"><div class="num">14</div><div class="lab-ar">مشاكل أساسية</div><div class="lab-en">Core problems</div></div>
+<div class="card"><div class="num">6</div><div class="lab-ar">عائلات</div><div class="lab-en">Families</div></div>
+<div class="card"><div class="num">35</div><div class="lab-ar">حلول</div><div class="lab-en">Mitigations</div></div>
+<div class="card"><div class="num">53</div><div class="lab-ar">علاقات</div><div class="lab-en">Relations</div></div>
+<div class="card"><div class="num">8</div><div class="lab-ar">أنواع علاقات</div><div class="lab-en">Relation types</div></div>
+<div class="card"><div class="num">38</div><div class="lab-ar">ادعاءات موثّقة</div><div class="lab-en">Evidence claims</div></div>
+<div class="card"><div class="num">17</div><div class="lab-ar">مراجع</div><div class="lab-en">References</div></div>
+<div class="card"><div class="num">483</div><div class="lab-ar">إجمالي العناصر</div><div class="lab-en">Total records</div></div></div>
+
+  <div class="sec">مفتاح أنواع العلاقات <span class="en">/ Relation legend</span></div>
+  <div class="legend"><div class="lg"><span class="chip" style="background:#e7f6ee;color:#146c41">M</span><span class="lg-ar">يعالج</span><span class="lg-en">mitigates</span></div>
+<div class="lg"><span class="chip" style="background:#edf7f0;color:#3f8f63">C</span><span class="lg-ar">يعالج بشروط</span><span class="lg-en">conditional</span></div>
+<div class="lg"><span class="chip" style="background:#e8f1fa;color:#2565a8">R</span><span class="lg-ar">يقلّل الأثر</span><span class="lg-en">reduces impact</span></div>
+<div class="lg"><span class="chip" style="background:#e5f5f6;color:#0f8b98">D</span><span class="lg-ar">يكشف</span><span class="lg-en">detects</span></div>
+<div class="lg"><span class="chip" style="background:#ecebf8;color:#5647ad">P</span><span class="lg-ar">يمنع التكرار</span><span class="lg-en">prevents recurrence</span></div>
+<div class="lg"><span class="chip" style="background:#eef0f2;color:#5c6470">A</span><span class="lg-ar">يوفّر ضمانًا</span><span class="lg-en">assurance</span></div>
+<div class="lg"><span class="chip" style="background:#fbefe2;color:#b45f0e">I</span><span class="lg-ar">يُدخل مشكلة</span><span class="lg-en">introduces problem</span></div>
+<div class="lg"><span class="chip" style="background:#fbe9e9;color:#b52626">W</span><span class="lg-ar">يفاقم</span><span class="lg-en">worsens</span></div></div>
+
+  <div class="sec">المصفوفة: المشاكل × الحلول
+    <span class="en">/ Problem × Mitigation matrix (rows grouped by family)</span></div>
+  <div class="matrix-wrap">
+    <table class="m">
+      <thead><tr><th class="corner"><span>Problem \ Mitigation</span></th><th class="mh" title="M-SINGLE-HYBRID-GROUP — Single standardized hybrid group (X25519MLKEM768) [ietf_draft]"><div class="rot">M-SINGLE-HYBRID-GROUP</div></th><th class="mh" title="M-AVOID-MULTIPLE-KEYSHARES — Avoid multiple speculative key shares in ClientHello [industry_practice]"><div class="rot">M-AVOID-MULTIPLE-KEYSHARES</div></th><th class="mh" title="M-PMTUD-MSS — Path MTU Discovery and TCP MSS tuning [industry_practice]"><div class="rot">M-PMTUD-MSS</div></th><th class="mh" title="M-GREASE — GREASE for unknown extension values [rfc]"><div class="rot">M-GREASE</div></th><th class="mh" title="M-STAGED-ROLLOUT — Staged rollout with telemetry-based failure detection [industry_practice]"><div class="rot">M-STAGED-ROLLOUT</div></th><th class="mh" title="M-CONTROLLED-FALLBACK — Controlled fallback policy (no silent downgrade to classical) [industry_practice]"><div class="rot">M-CONTROLLED-FALLBACK</div></th><th class="mh" title="M-CLIENTHELLO-PADDING — ClientHello Padding Extension [rfc]"><div class="rot">M-CLIENTHELLO-PADDING</div></th><th class="mh" title="M-CLASSICAL-CERT-TRANSITION — Maintain classical (RSA/ECDSA) certificate during transition [industry_practice]"><div class="rot">M-CLASSICAL-CERT-TRANSITION</div></th><th class="mh" title="M-CERTIFICATE-COMPRESSION — TLS Certificate Compression [rfc]"><div class="rot">M-CERTIFICATE-COMPRESSION</div></th><th class="mh" title="M-CACHED-INFORMATION — TLS Cached Information Extension [rfc]"><div class="rot">M-CACHED-INFORMATION</div></th><th class="mh" title="M-RESTRICT-PQONLY-INTERNAL — Restrict PQ-only to internal / controlled environments [industry_practice]"><div class="rot">M-RESTRICT-PQONLY-INTERNAL</div></th><th class="mh" title="M-HYBRID-FALLBACK-POLICY — Hybrid fallback server policy (advertise both classical and PQ groups) [ietf_draft]"><div class="rot">M-HYBRID-FALLBACK-POLICY</div></th><th class="mh" title="M-HYBRID-MODE-TRANSITION — Use hybrid mode during the transition period [ietf_draft]"><div class="rot">M-HYBRID-MODE-TRANSITION</div></th><th class="mh" title="M-NIST-ACVP — NIST ACVP validation testing [industry_practice]"><div class="rot">M-NIST-ACVP</div></th><th class="mh" title="M-MIDDLEBOX-COMPAT-MODE — Middlebox Compatibility Mode (fake session_id + ChangeCipherSpec) [rfc]"><div class="rot">M-MIDDLEBOX-COMPAT-MODE</div></th><th class="mh" title="M-CERT-CHAIN-MINIMIZATION — Certificate Chain Minimization [industry_practice]"><div class="rot">M-CERT-CHAIN-MINIMIZATION</div></th><th class="mh" title="M-MERKLE-TREE-CERTS — Merkle Tree Certificates [research_draft]"><div class="rot">M-MERKLE-TREE-CERTS</div></th><th class="mh" title="M-SHORT-LIVED-CERTS — Short-lived certificates (no OCSP) [industry_practice]"><div class="rot">M-SHORT-LIVED-CERTS</div></th><th class="mh" title="M-SESSION-RESUMPTION — Session Resumption (PSK) [rfc]"><div class="rot">M-SESSION-RESUMPTION</div></th><th class="mh" title="M-0RTT-EARLY-DATA — 0-RTT Early Data [rfc]"><div class="rot">M-0RTT-EARLY-DATA</div></th><th class="mh" title="M-EDGE-TERMINATION — CDN / Edge Termination [industry_practice]"><div class="rot">M-EDGE-TERMINATION</div></th><th class="mh" title="M-QUIC-TRANSPORT — QUIC transport [rfc]"><div class="rot">M-QUIC-TRANSPORT</div></th><th class="mh" title="M-SATELLITE-EDGE — Satellite-local Edge Termination (edge subtype) [research_industry_practice]"><div class="rot">M-SATELLITE-EDGE</div></th><th class="mh" title="M-QUIC-RETRY-TOKEN — QUIC Retry / Address Validation Token [rfc]"><div class="rot">M-QUIC-RETRY-TOKEN</div></th><th class="mh" title="M-PADDED-QUIC-INITIAL — Client sends padded QUIC Initial [industry_practice]"><div class="rot">M-PADDED-QUIC-INITIAL</div></th><th class="mh" title="M-TCP-IW10 — Tuned TCP Initial Congestion Window (IW10) [rfc]"><div class="rot">M-TCP-IW10</div></th><th class="mh" title="M-OPTIMIZED-MLKEM-LIBS — Optimized ML-KEM libraries (compute) [industry_practice]"><div class="rot">M-OPTIMIZED-MLKEM-LIBS</div></th><th class="mh" title="M-CPU-ACCEL — CPU instruction-set acceleration (AVX2, ARM NEON, SHA extensions) [industry_practice]"><div class="rot">M-CPU-ACCEL</div></th><th class="mh" title="M-ANTIREPLAY-TICKETS — Server-side anti-replay (single-use session tickets) [rfc]"><div class="rot">M-ANTIREPLAY-TICKETS</div></th><th class="mh" title="M-APP-IDEMPOTENCY — Application-layer idempotency enforcement [industry_practice]"><div class="rot">M-APP-IDEMPOTENCY</div></th><th class="mh" title="M-IETF-HYBRID-COMBINER — IETF Hybrid Key Exchange construction (concatenation combiner) [ietf_draft]"><div class="rot">M-IETF-HYBRID-COMBINER</div></th><th class="mh" title="M-IANA-HYBRID-GROUPS — IANA-assigned named hybrid groups (X25519MLKEM768, SecP256r1MLKEM768) [ietf_draft]"><div class="rot">M-IANA-HYBRID-GROUPS</div></th><th class="mh" title="M-OPENSSL35-BASELINE — OpenSSL 3.5 LTS as a production-ready PQ baseline [industry_practice]"><div class="rot">M-OPENSSL35-BASELINE</div></th><th class="mh" title="M-S2N-TLS — AWS s2n-tls with ML-KEM production support [industry_practice]"><div class="rot">M-S2N-TLS</div></th><th class="mh" title="M-OQS-PROVIDER — OQS-Provider + OpenSSL for testbeds [industry_practice]"><div class="rot">M-OQS-PROVIDER</div></th></tr></thead>
+      <tbody><tr class="famrow"><th colspan="36" title="Problems arising from ClientHello size and its transport behaviour.">حجم ClientHello والنقل <span class='fam-en'>/ ClientHello Size &amp; Transport Constraints</span></th></tr>
+<tr><th class="rowh" title="C13: Implementation fails past a ClientHello size boundary. | ClientHello (receiving implementation size threshold)"><span class="pid">C13</span><span class="ptitle">Implementation-Specific ClientHello Size Threshold Failure</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C13 × M-CLIENTHELLO-PADDING
+• يعالج بشروط (conditional): pad away from a known bad boundary; adds bytes to all connections">C</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C14: PQ/hybrid ClientHello spans multiple TCP segments. | ClientHello / key_share"><span class="pid">C14</span><span class="ptitle">ClientHello Multi-Segment Expansion &amp; Path-MTU Pressure</span></th><td class="c" style="background:#e7f6ee;color:#146c41" title="C14 × M-SINGLE-HYBRID-GROUP
+• يعالج (mitigates): additional inflation only; not the base ML-KEM size">M</td><td class="c" style="background:#e7f6ee;color:#146c41" title="C14 × M-AVOID-MULTIPLE-KEYSHARES
+• يعالج (mitigates)">M</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C14 × M-PMTUD-MSS
+• يقلّل الأثر (reduces impact): does not shrink the ClientHello">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr class="famrow"><th colspan="36" title="Path/middlebox rejection of TLS 1.3 structure or PQ key shares.">توافق الوسطاء (Middlebox) <span class='fam-en'>/ Middlebox / Compatibility</span></th></tr>
+<tr><th class="rowh" title="C1: Legacy middleboxes break on TLS 1.3 structure itself. | ClientHello / overall handshake structure"><span class="pid">C1</span><span class="ptitle">TLS 1.3 Structural Middlebox Ossification</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e5f5f6;color:#0f8b98" title="C1 × M-GREASE
+• يكشف (detects)
+• يمنع التكرار (prevents recurrence)">DP</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C1 × M-STAGED-ROLLOUT
+• يكشف (detects): canary deployment
+• يقلّل الأثر (reduces impact)">DR</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C1 × M-MIDDLEBOX-COMPAT-MODE
+• يعالج (mitigates): disguises TLS 1.3 as a resumed 1.2 session">M</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C2: Path rejects large/unknown PQ key shares. | ClientHello / key_share"><span class="pid">C2</span><span class="ptitle">Large / Unknown Key-Share Rejection</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e5f5f6;color:#0f8b98" title="C2 × M-GREASE
+• يكشف (detects): unknown-group sub-cause only
+• يمنع التكرار (prevents recurrence): unknown-group sub-cause only">DP</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C2 × M-STAGED-ROLLOUT
+• يكشف (detects)
+• يقلّل الأثر (reduces impact): limits blast radius">DR</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C2 × M-CONTROLLED-FALLBACK
+• يقلّل الأثر (reduces impact): recovers from rejection; conflicts with strict no-downgrade">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C2 × M-RESTRICT-PQONLY-INTERNAL
+• يعالج (mitigates): avoidance; PQ-only restricted to controlled envs">M</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C2 × M-HYBRID-FALLBACK-POLICY
+• يقلّل الأثر (reduces impact): PQ-only; advertise both classical and PQ groups">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr class="famrow"><th colspan="36" title="Inflation of the server authentication flight.">حجم رحلة الشهادات <span class='fam-en'>/ Certificate Flight Size Pressure</span></th></tr>
+<tr><th class="rowh" title="C3: Chain length and ancillary data inflate the cert flight. | Server flight — Certificate message"><span class="pid">C3</span><span class="ptitle">Certificate Chain &amp; Ancillary Data Expansion</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C3 × M-CERTIFICATE-COMPRESSION
+• يعالج (mitigates): chain redundancy compresses well">M</td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C3 × M-CACHED-INFORMATION
+• يعالج بشروط (conditional): repeat connections only">C</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C3 × M-CERT-CHAIN-MINIMIZATION
+• يعالج (mitigates)">M</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C4: ML-DSA keys/signatures inflate the authentication flight. | Server flight — Certificate and CertificateVerify"><span class="pid">C4</span><span class="ptitle">PQ Authentication Flight Inflation</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C4 × M-CLASSICAL-CERT-TRANSITION
+• يعالج (mitigates): avoidance: C4 not applicable with classical cert">M</td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C4 × M-CERTIFICATE-COMPRESSION
+• يعالج بشروط (conditional): low benefit for high-entropy PQ; measured ~ negligible">C</td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C4 × M-CACHED-INFORMATION
+• يعالج بشروط (conditional): repeat connections only">C</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C4 × M-MERKLE-TREE-CERTS
+• يقلّل الأثر (reduces impact): shared proof; fewer per-connection bytes; future scope">R</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C4 × M-SHORT-LIVED-CERTS
+• يقلّل الأثر (reduces impact): removes ancillary OCSP; limited effect on PQ object itself">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr class="famrow"><th colspan="36" title="Round-trip, loss, compute, and transport-budget effects.">الكمون والنقل <span class='fam-en'>/ Latency &amp; Transport Behaviour</span></th></tr>
+<tr><th class="rowh" title="C5: Handshake time is governed by RTT, not the cipher mode. | TLS 1.3 full handshake + underlying transport path"><span class="pid">C5</span><span class="ptitle">Round-Trip-Dominated Full-Handshake Latency</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C5 × M-SESSION-RESUMPTION
+• يعالج بشروط (conditional): returning connections; not the first full handshake">C</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C5 × M-0RTT-EARLY-DATA
+• يقلّل الأثر (reduces impact): app-data startup">R</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C5 × M-EDGE-TERMINATION
+• يقلّل الأثر (reduces impact): shortens RTT to the TLS endpoint">R</td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C5 × M-QUIC-TRANSPORT
+• يعالج بشروط (conditional): lower latency slope; out of MVP">C</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C5 × M-SATELLITE-EDGE
+• يقلّل الأثر (reduces impact): edge subtype; satellite Known Gap; future scope">R</td><td class="c" style="background:#fbe9e9;color:#b52626" title="C5 × M-QUIC-RETRY-TOKEN
+• يفاقم (worsens): QUIC Retry adds a round trip">W</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C6: QUIC 3x anti-amplification limit vs server flight size. | QUIC Initial / address-validation phase"><span class="pid">C6</span><span class="ptitle">QUIC Pre-Validation Budget Pressure</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C6 × M-CERTIFICATE-COMPRESSION
+• يعالج بشروط (conditional): smaller server flight fits the budget">C</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C6 × M-QUIC-RETRY-TOKEN
+• يعالج (mitigates): validates address; lifts the 3x limit">M</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C6 × M-PADDED-QUIC-INITIAL
+• يقلّل الأثر (reduces impact): raises the server send budget">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C7: Loss inflates handshake time via retransmits. | Full handshake over the transport path under loss"><span class="pid">C7</span><span class="ptitle">Packet-Loss Handshake Latency Amplification</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C7 × M-CERTIFICATE-COMPRESSION
+• يقلّل الأثر (reduces impact): smaller flight -&gt; fewer packets exposed">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C7 × M-SESSION-RESUMPTION
+• يعالج بشروط (conditional): fewer packets on reconnect">C</td><td class="e"></td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C7 × M-EDGE-TERMINATION
+• يقلّل الأثر (reduces impact): shortens the lossy path">R</td><td class="c" style="background:#edf7f0;color:#3f8f63" title="C7 × M-QUIC-TRANSPORT
+• يعالج بشروط (conditional): independent stream loss recovery; out of MVP">C</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C7 × M-TCP-IW10
+• يقلّل الأثر (reduces impact)">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C8: PQ KEM operations add CPU work (not isolated here). | Key derivation (compute), not the network path"><span class="pid">C8</span><span class="ptitle">PQ Handshake Computation Cost</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C8 × M-OPTIMIZED-MLKEM-LIBS
+• يعالج (mitigates)">M</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C8 × M-CPU-ACCEL
+• يقلّل الأثر (reduces impact)">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr class="famrow"><th colspan="36" title="Inherent security/architecture properties, not network faults.">إرشادات أمنية ومعمارية <span class='fam-en'>/ Security &amp; Architecture Advisories</span></th></tr>
+<tr><th class="rowh" title="C9: 0-RTT early data is replayable by design. | Session resumption / 0-RTT early data"><span class="pid">C9</span><span class="ptitle">0-RTT Early-Data Replay Risk</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#fbefe2;color:#b45f0e" title="C9 × M-0RTT-EARLY-DATA
+• يُدخل مشكلة (introduces problem): enabling 0-RTT (a C5 mitigation) introduces replay risk">I</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C9 × M-ANTIREPLAY-TICKETS
+• يعالج (mitigates): single-use session tickets">M</td><td class="c" style="background:#e7f6ee;color:#146c41" title="C9 × M-APP-IDEMPOTENCY
+• يعالج (mitigates)
+• يمنع التكرار (prevents recurrence)">MP</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C10: Hybrid needs a sound combiner (design-assurance concern). | Key derivation (hybrid combiner)"><span class="pid">C10</span><span class="ptitle">Hybrid Security-Composition Uncertainty</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C10 × M-IETF-HYBRID-COMBINER
+• يعالج (mitigates): vetted concatenation combiner">M</td><td class="c" style="background:#eef0f2;color:#5c6470" title="C10 × M-IANA-HYBRID-GROUPS
+• يوفّر ضمانًا (assurance): standardized, interoperable, vetted">A</td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr><th class="rowh" title="C11: PQ-only removes the classical cryptographic hedge. | Key exchange (architectural property)"><span class="pid">C11</span><span class="ptitle">PQ-Only No Classical Security Hedge</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e7f6ee;color:#146c41" title="C11 × M-HYBRID-MODE-TRANSITION
+• يعالج (mitigates): restores the classical hedge">M</td><td class="c" style="background:#eef0f2;color:#5c6470" title="C11 × M-NIST-ACVP
+• يوفّر ضمانًا (assurance): validates implementation; does NOT restore a classical hedge">A</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+<tr class="famrow"><th colspan="36" title="Operational and ecosystem maturity considerations.">النظام البيئي <span class='fam-en'>/ Ecosystem</span></th></tr>
+<tr><th class="rowh" title="C12: PQ-TLS tooling and operational readiness still maturing. | Ecosystem / operations (not a wire event)"><span class="pid">C12</span><span class="ptitle">PQ Ecosystem &amp; Operational Maturity</span></th><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C12 × M-STAGED-ROLLOUT
+• يقلّل الأثر (reduces impact): DP1 merge: staged internal deployment before public rollout">R</td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="e"></td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C12 × M-OPENSSL35-BASELINE
+• يقلّل الأثر (reduces impact): production-ready PQ baseline
+• يوفّر ضمانًا (assurance): LTS, vetted">RA</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C12 × M-S2N-TLS
+• يقلّل الأثر (reduces impact): ML-KEM production support">R</td><td class="c" style="background:#e8f1fa;color:#2565a8" title="C12 × M-OQS-PROVIDER
+• يقلّل الأثر (reduces impact): testbed only">R</td></tr></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>المصدر: <b>database/kb.sqlite</b> · وُلّد تلقائيًا · 2026-07-01</span>
+    <span class="en">483 records · 64 tables · auto-generated (read-only)</span>
+  </footer>
+</div>
+</body>
+</html>
