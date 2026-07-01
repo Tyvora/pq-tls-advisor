@@ -81,6 +81,135 @@ const SUGGESTED = [
   { q: "Is this production-ready?", rtl: false },
 ];
 
+/* ============================================================================
+   Arabic display dictionaries — PRESENTATION LAYER ONLY.
+   These translate the raw API ids into judge-friendly Arabic. They do NOT touch
+   the model, the API response, or any decision logic. Technical terms that must
+   stay verbatim (CFG-A/CFG-C, TLS 1.3, ML-KEM, ML-DSA, X25519, PQC) are kept.
+   ============================================================================ */
+
+/* active_risks[].risk  →  Arabic title + explanation */
+const RISK_AR: Record<string, { title: string; explanation: string }> = {
+  risk_c13_clienthello_size_limit: {
+    title: "حد أقصى لحجم رسالة بدء الاتصال",
+    explanation:
+      "يوجد جهاز وسيط في الشبكة قد يرفض رسالة بدء الاتصال إذا أصبحت كبيرة بسبب خوارزميات ما بعد الكم.",
+  },
+  risk_c14_clienthello_size: {
+    title: "رسالة بدء الاتصال أصبحت أكبر",
+    explanation:
+      "خوارزميات ما بعد الكم تزيد حجم الرسالة الأولى في الاتصال، وهذا قد يسبب تجزئة أو مشاكل في الشبكات المحدودة.",
+  },
+  risk_c4_pq_auth_bloat: {
+    title: "شهادات ما بعد الكم أكبر من المعتاد",
+    explanation:
+      "استخدام توقيعات ما بعد الكم في الشهادات يزيد حجم البيانات المرسلة، لذلك فضّل النظام إبقاء التوثيق الكلاسيكي في هذا السيناريو.",
+  },
+  risk_c7_loss_amplification: {
+    title: "فقدان الشبكة يزيد أثر الرسائل الكبيرة",
+    explanation:
+      "عند وجود فقدان في الشبكة، الرسائل الكبيرة تصبح أكثر عرضة لإعادة الإرسال، مما قد يزيد زمن الاتصال.",
+  },
+  risk_c5_high_rtt: {
+    title: "زمن استجابة الشبكة مرتفع",
+    explanation:
+      "المشكلة الأساسية هنا ليست الخوارزمية فقط، بل أن الشبكة نفسها بطيئة، لذلك يصبح تقليل عدد الاتصالات الكاملة مهمًا.",
+  },
+  risk_c2_unknown_keyshare_middlebox: {
+    title: "جهاز وسيط قد يرفض مفاتيح غير معروفة",
+    explanation:
+      "بعض أجهزة الشبكة القديمة قد لا تتعامل جيدًا مع مفاتيح ما بعد الكم أو النمط الهجين.",
+  },
+  risk_c11_pq_only_no_hedge: {
+    title: "الخيار الكمّي الخالص بلا حماية كلاسيكية احتياطية",
+    explanation:
+      "إذا استخدمنا خيار ما بعد الكم فقط، نفقد الطبقة الكلاسيكية الاحتياطية، وهذا غير مناسب في بيئات غير مستقرة.",
+  },
+  risk_c12_pq_maturity: {
+    title: "تقنيات ما بعد الكم ما زالت حديثة",
+    explanation:
+      "خوارزميات ما بعد الكم معيارية وحديثة، لكن انتشارها وتشغيلها العملي ما زال في مرحلة انتقالية.",
+  },
+};
+
+/* top_factors ids → Arabic short names. Covers the FULL feature namespace
+   (kb_features.extract_features) so a raw id can never leak into the demo. */
+const FACTOR_AR: Record<string, string> = {
+  // ── the judge-facing core (as specified) ──
+  hybrid_available: "النمط الهجين متاح",
+  pq_only_available: "خيار ما بعد الكم ممكن",
+  fallback_available: "يوجد خيار رجوع آمن",
+  middlebox_present: "يوجد جهاز وسيط في الشبكة",
+  middlebox_hard_block: "الجهاز الوسيط قد يمنع الاتصال",
+  risk_c13_clienthello_size_limit: "حد حجم رسالة البدء",
+  risk_c2_unknown_keyshare_middlebox: "رفض مفاتيح غير معروفة",
+  risk_c11_pq_only_no_hedge: "غياب الحماية الكلاسيكية الاحتياطية",
+  rtt_ms: "زمن استجابة الشبكة",
+  mtu: "حد حجم الحزمة",
+  risk_c12_pq_maturity: "حداثة تقنيات ما بعد الكم",
+  // ── extended coverage (never shown raw) ──
+  loss_pct: "نسبة فقدان الحزم",
+  mtu_constrained: "حجم الحزمة محدود",
+  mtu_very_constrained: "حجم الحزمة محدود جدًا",
+  high_rtt: "زمن استجابة مرتفع",
+  severe_rtt: "زمن استجابة مرتفع جدًا",
+  packet_loss_present: "يوجد فقدان في الشبكة",
+  severe_loss: "فقدان مرتفع في الشبكة",
+  size_limit_present: "حد أقصى لحجم رسالة البدء",
+  middlebox_legacy_tls12: "جهاز وسيط بسلوك TLS قديم",
+  production_environment: "بيئة إنتاج",
+  testbed_environment: "بيئة اختبار",
+  internal_environment: "بيئة داخلية",
+  session_resumed: "جلسة مُستأنَفة",
+  pq_auth_available: "توثيق ما بعد الكم متاح",
+  session_resumption_available: "استئناف الجلسة متاح",
+  cert_compression_available: "ضغط الشهادات متاح",
+  risk_c4_pq_auth_bloat: "حجم شهادات ما بعد الكم",
+  risk_c14_clienthello_size: "حجم رسالة البدء",
+  risk_c7_loss_amplification: "تضخيم أثر فقدان الشبكة",
+  risk_c5_high_rtt: "زمن استجابة الشبكة مرتفع",
+  measured_risk_count: "مخاطر مقيسة مخبريًا",
+  standard_risk_count: "مخاطر من المعايير",
+  literature_risk_count: "مخاطر من الأدبيات",
+  inherent_risk_count: "مخاطر أصيلة",
+};
+
+/* prediction → Arabic recommendation title + simple explanation */
+const CFG_AR: Record<string, { title: string; explanation: string }> = {
+  "CFG-C": {
+    title: "CFG-C — النمط الهجين المتوازن",
+    explanation:
+      "النظام اختار هذا الخيار لأنه يعطي حماية من هجمات ما بعد الكم مع الحفاظ على توافق عملي أفضل.",
+  },
+  "CFG-A": {
+    title: "CFG-A — الرجوع إلى TLS الكلاسيكي",
+    explanation:
+      "النظام اختار هذا الخيار لأن البيئة قد تمنع النمط الهجين، فالأولوية هنا هي ضمان عمل الاتصال.",
+  },
+};
+
+const MODEL_SCOPE_AR =
+  "نطاق النموذج: نموذج تجريبي لسياسة Balanced. يتنبأ حاليًا بين CFG-A و CFG-C.";
+
+/* Display helpers — Arabic if known, safe fallback otherwise. */
+function factorLabel(id: string): string {
+  return FACTOR_AR[id] ?? id.replace(/_/g, " ");
+}
+function riskLabel(id: string): { title: string; explanation: string } {
+  return RISK_AR[id] ?? { title: id.replace(/_/g, " "), explanation: "" };
+}
+/* Limitations are matched on a stable substring (robust to punctuation/encoding). */
+function limitationLabel(en: string): string {
+  const s = en.toLowerCase();
+  if (s.includes("proof of concept"))
+    return "طبقة ذكاء اصطناعي تجريبية وليست نظام إنتاج نهائي.";
+  if (s.includes("production traces"))
+    return "تدرّب النموذج على سيناريوهات مولّدة من StarShield، وليس على حركة إنترنت حقيقية.";
+  if (s.includes("agreement"))
+    return "نسبة الاتفاق تقيس توافق النموذج مع محرك StarShield، وليست دقة حقيقية في العالم الواقعي.";
+  return en;
+}
+
 /* ── Types ──────────────────────────────────────────────────────────────── */
 interface AiStatus {
   model_ready?: boolean;
@@ -139,7 +268,7 @@ export default function AiDecisionLayerPage() {
   }
 
   async function runRecommend() {
-    if (jsonError) { setResultErr("Fix the JSON before running: " + jsonError); return; }
+    if (jsonError) { setResultErr("صحّح صيغة JSON قبل التشغيل: " + jsonError); return; }
     setRunning(true); setResultErr(null);
     try {
       const manifest = JSON.parse(editor);
@@ -158,7 +287,7 @@ export default function AiDecisionLayerPage() {
   async function sendChat(question: string) {
     const q = question.trim();
     if (!q || chatBusy) return;
-    if (!result) { setChat((c) => [...c, { role: "error", text: "Run an AI recommendation first." }]); return; }
+    if (!result) { setChat((c) => [...c, { role: "error", text: "شغّل توصية الذكاء الاصطناعي أولًا." }]); return; }
     setChat((c) => [...c, { role: "user", text: q }]);
     setChatInput(""); setChatBusy(true);
     try {
@@ -170,7 +299,7 @@ export default function AiDecisionLayerPage() {
       const data = await r.json();
       setChat((c) => [...c, { role: "ai", text: data.answer || "(no answer)" }]);
     } catch (e) {
-      setChat((c) => [...c, { role: "error", text: "Chat failed — " + (e as Error).message }]);
+      setChat((c) => [...c, { role: "error", text: "تعذّر الشات — " + (e as Error).message }]);
     } finally { setChatBusy(false); }
   }
 
@@ -245,7 +374,7 @@ export default function AiDecisionLayerPage() {
         {/* Cockpit: input | result */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* Input */}
-          <Card index="01" title="Configuration Hello Input" hint="edit or load a sample" delay={0.05}>
+          <Card index="01" title="ملف إعدادات البيئة" hint="عدّل أو حمّل عينة" delay={0.05}>
             <div className="grid grid-cols-2 gap-2.5">
               {Object.entries(SAMPLES).map(([key, s]) => (
                 <button
@@ -277,14 +406,14 @@ export default function AiDecisionLayerPage() {
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_24px_-10px_rgba(65,83,101,0.7)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {running ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CirclePlay className="h-4 w-4" />}
-              {running ? "Running…" : "Run AI Recommendation"}
+              {running ? "جارٍ التشغيل…" : "تشغيل توصية الذكاء الاصطناعي"}
             </button>
           </Card>
 
           {/* Result */}
-          <Card index="02" title="AI Recommendation Result" delay={0.1}>
+          <Card index="02" title="نتيجة توصية الذكاء الاصطناعي" delay={0.1}>
             {resultErr ? (
-              <ErrBox>Recommendation failed — {resultErr}</ErrBox>
+              <ErrBox>فشل توليد التوصية — {resultErr}</ErrBox>
             ) : running ? (
               <div className="space-y-3">
                 <div className="h-36 animate-pulse rounded-xl bg-secondary/60" />
@@ -298,8 +427,8 @@ export default function AiDecisionLayerPage() {
                 <span className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-primary/30">
                   <Sparkles className="h-6 w-6 text-primary/40" />
                 </span>
-                <p className="text-sm text-foreground/80">No recommendation yet</p>
-                <p className="max-w-xs text-xs">Load a sample or edit the manifest, then run the AI recommendation.</p>
+                <p className="text-sm text-foreground/80">لا توجد توصية بعد</p>
+                <p className="max-w-xs text-xs">حمّل عينة أو عدّل الملف ثم شغّل توصية الذكاء الاصطناعي.</p>
               </div>
             )}
           </Card>
@@ -307,54 +436,59 @@ export default function AiDecisionLayerPage() {
 
         {/* Factors | Risks */}
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <Card index="03" title="Top Decision Factors" delay={0.05}>
+          <Card index="03" title="أهم عوامل القرار" delay={0.05}>
             {result?.top_factors?.length ? (
-              <div className="flex flex-wrap gap-2" dir="ltr">
+              <div className="flex flex-wrap gap-2" dir="rtl">
                 {result.top_factors.map((f, i) => (
                   <motion.span
                     key={f} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                    className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 font-mono text-xs text-foreground/80"
+                    title={f}
+                    className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 text-xs text-foreground/85"
                   >
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{i + 1}</span>
-                    {f}
+                    {factorLabel(f)}
                   </motion.span>
                 ))}
               </div>
-            ) : <Muted>Run a recommendation to reveal the model’s top signals.</Muted>}
+            ) : <Muted>شغّل توصية لعرض أهم عوامل القرار.</Muted>}
           </Card>
 
-          <Card index="04" title="Active Path Risks" delay={0.1}>
+          <Card index="04" title="مخاطر المسار النشطة" delay={0.1}>
             {result ? (
               result.active_risks.length ? (
                 <div className="space-y-2.5">
-                  {result.active_risks.map((r, i) => (
-                    <motion.div
-                      key={r.risk} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                      className="rounded-lg border border-amber-700/25 border-s-2 border-s-amber-600 bg-amber-50/50 p-3"
-                    >
-                      <div className="mb-1 flex items-center gap-2">
-                        <span className="rounded border border-amber-700/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-amber-800">Path Risk</span>
-                        <span className="font-mono text-[11px] text-muted-foreground" dir="ltr">{r.risk}</span>
-                      </div>
-                      <p className="text-[13px] leading-relaxed text-foreground/85">{r.explanation}</p>
-                    </motion.div>
-                  ))}
+                  {result.active_risks.map((r, i) => {
+                    const rd = riskLabel(r.risk);
+                    return (
+                      <motion.div
+                        key={r.risk} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+                        className="rounded-lg border border-amber-700/25 border-s-2 border-s-amber-600 bg-amber-50/50 p-3"
+                      >
+                        <div className="mb-1 flex items-center gap-2">
+                          <span className="flex-none rounded border border-amber-700/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">خطر في المسار</span>
+                          <span className="text-[13px] font-semibold text-foreground/90">{rd.title}</span>
+                        </div>
+                        <p className="text-[13px] leading-relaxed text-foreground/85">{rd.explanation || r.explanation}</p>
+                        <div className="mt-1.5 text-[10px] text-muted-foreground/70">المعرّف التقني: <span className="font-mono" dir="ltr">{r.risk}</span></div>
+                      </motion.div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="rounded border border-emerald-700/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700">Clear</span>
-                  No active path risks detected for this manifest.
+                  <span className="rounded border border-emerald-700/40 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">سليم</span>
+                  لا توجد مخاطر مسار نشطة لهذا الملف.
                 </div>
               )
-            ) : <Muted>Path-specific risks appear here after a recommendation.</Muted>}
+            ) : <Muted>تظهر مخاطر المسار هنا بعد تشغيل التوصية.</Muted>}
           </Card>
         </div>
 
         {/* Chat */}
         <div className="mt-5">
-          <Card index="05" title="Ask the AI about this decision" delay={0.05}>
+          <Card index="05" title="اسأل الذكاء الاصطناعي عن القرار" delay={0.05}>
             <p className="-mt-2 mb-4 text-[13px] text-muted-foreground">
-              Chat explains the model decision; it does not override the recommendation.
+              الشات يشرح القرار فقط ولا يغيّر التوصية.
             </p>
 
             <div className="mb-4 flex flex-wrap gap-2">
@@ -371,8 +505,8 @@ export default function AiDecisionLayerPage() {
 
             <div className="mb-3 flex max-h-[420px] min-h-[120px] flex-col gap-3 overflow-y-auto rounded-lg border border-border/50 bg-card/30 p-4" dir="ltr">
               {chat.length === 0 ? (
-                <p className="m-auto text-center text-sm italic text-muted-foreground/70">
-                  {result ? <>Recommendation ready — ask about <b>{result.prediction}</b>.</> : "Run an AI recommendation first, then ask a question about it."}
+                <p className="m-auto text-center text-sm italic text-muted-foreground/70" dir="rtl">
+                  {result ? <>التوصية جاهزة — اسأل عن <b dir="ltr">{result.prediction}</b>.</> : "شغّل توصية الذكاء الاصطناعي أولًا، ثم اسأل عنها."}
                 </p>
               ) : (
                 <AnimatePresence initial={false}>
@@ -407,7 +541,7 @@ export default function AiDecisionLayerPage() {
               <input
                 value={chatInput} onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") sendChat(chatInput); }}
-                placeholder="Ask about the decision, risks, or a what-if config…"
+                placeholder="اسأل عن القرار أو المخاطر أو سيناريو افتراضي…"
                 className="flex-1 rounded-lg border border-border/60 bg-[#fbfaf6] px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-primary/60"
                 dir="auto"
               />
@@ -415,12 +549,12 @@ export default function AiDecisionLayerPage() {
                 type="button" onClick={() => sendChat(chatInput)} disabled={chatBusy || !chatInput.trim()}
                 className="flex items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Send className="h-4 w-4" /> <span className="hidden sm:inline">Send</span>
+                <Send className="h-4 w-4" /> <span className="hidden sm:inline">إرسال</span>
               </button>
             </div>
-            <p className="mt-2.5 flex items-center gap-2 text-[11px] text-muted-foreground" dir="ltr">
-              <span className="rounded border border-border/70 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide">Integrity</span>
-              The chat never changes the model prediction. Other configs are answered as what-if scenarios.
+            <p className="mt-2.5 flex items-center gap-2 text-[11px] text-muted-foreground" dir="rtl">
+              <span className="flex-none rounded border border-border/70 px-1.5 py-0.5 text-[9px] font-bold">النزاهة</span>
+              الشات لا يغيّر تنبؤ النموذج أبدًا؛ الإعدادات الأخرى تُشرح كسيناريوهات افتراضية.
             </p>
           </Card>
         </div>
@@ -437,13 +571,15 @@ export default function AiDecisionLayerPage() {
 /* ── Result view (prediction + confidence ring) ─────────────────────────── */
 function ResultView({ result, isClassical }: { result: AiResult; isClassical: boolean }) {
   const info = result.config_info || {};
+  const cfg = CFG_AR[result.prediction];
   return (
     <div>
       <div className={`flex items-center gap-5 rounded-xl border p-5 ${isClassical ? "border-primary/25 bg-secondary/30" : "border-accent/45 bg-accent/[0.06]"}`}>
         <ConfidenceRing pct={Number(result.confidence) || 0} />
         <div className="min-w-0">
           <div className="text-4xl font-bold leading-none text-primary" dir="ltr">{result.prediction}</div>
-          <div className="mt-1.5 text-sm font-semibold text-foreground/85">{info.name}</div>
+          <div className="mt-1.5 text-sm font-semibold text-foreground/90">{cfg ? cfg.title : info.name}</div>
+          {cfg && <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/75">{cfg.explanation}</p>}
           <div className="mt-3 flex flex-wrap gap-5" dir="ltr">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground/70">KEX</div>
@@ -457,14 +593,14 @@ function ResultView({ result, isClassical }: { result: AiResult; isClassical: bo
         </div>
       </div>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border/60 bg-card/50 p-3" dir="ltr">
-        <span className="mt-0.5 flex-none rounded border border-accent/50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-accent">Scope</span>
-        <span className="text-[12.5px] text-foreground/80">{result.model_scope}</span>
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border/60 bg-card/50 p-3" dir="rtl">
+        <span className="mt-0.5 flex-none rounded border border-accent/50 px-1.5 py-0.5 text-[9px] font-bold text-accent">النطاق</span>
+        <span className="text-[12.5px] text-foreground/80">{MODEL_SCOPE_AR}</span>
       </div>
 
-      <ul className="mt-3 space-y-1.5" dir="ltr">
+      <ul className="mt-3 space-y-1.5" dir="rtl">
         {result.limitations.map((l) => (
-          <li key={l} className="relative ps-4 text-xs text-muted-foreground before:absolute before:start-0 before:top-2 before:h-1 before:w-1 before:rounded-full before:bg-muted-foreground/50">{l}</li>
+          <li key={l} className="relative ps-4 text-xs text-muted-foreground before:absolute before:start-0 before:top-2 before:h-1 before:w-1 before:rounded-full before:bg-muted-foreground/50">{limitationLabel(l)}</li>
         ))}
       </ul>
     </div>
@@ -487,7 +623,7 @@ function ConfidenceRing({ pct }: { pct: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-bold text-primary tabular-nums" dir="ltr">{pct}%</span>
-        <span className="font-mono text-[8px] uppercase tracking-wider text-muted-foreground">conf.</span>
+        <span className="px-1 text-center text-[7px] leading-none text-muted-foreground">ثقة النموذج</span>
       </div>
     </div>
   );
