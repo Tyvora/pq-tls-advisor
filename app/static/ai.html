@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarShield — Experimental AI Decision Layer</title>
+<link rel="stylesheet" href="/ai.css">
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- Top bar -->
+<div class="topbar">
+  <img src="/logo.jpeg" alt="StarShield" onerror="this.style.display='none'">
+  <div class="brand">StarShield<small>PQ-TLS Decision Advisor</small></div>
+  <div class="spacer"></div>
+  <a class="backlink" href="/">&larr; Rules Advisor</a>
+</div>
+
+<div class="shell">
+
+  <!-- 1 · Hero -->
+  <section class="hero">
+    <div class="eyebrow"><span class="spark"></span> Experimental &middot; Phase 1&ndash;3</div>
+    <h1>Experimental AI Decision Layer</h1>
+    <p class="subtitle">Configuration Hello &rarr; AI recommendation &rarr; explainable PQ-TLS decision</p>
+    <p class="lede">AI-assisted decision support for StarShield Balanced-policy PQ-TLS deployment.</p>
+
+    <!-- status pills (from GET /api/ai/status) -->
+    <div class="status-row" id="statusRow">
+      <div class="pill-stat"><span class="dot"></span><div><div class="k">Model</div><div class="v">loading&hellip;</div></div></div>
+    </div>
+    <div class="badge-row" id="badgeRow"></div>
+  </section>
+
+  <!-- 2 + 3 · Cockpit: input | result -->
+  <div class="cockpit">
+
+    <!-- Left: Configuration Hello input -->
+    <section class="card reveal">
+      <div class="card-h"><span class="idx">01</span><h2>Configuration Hello Input</h2><span class="hint">edit or load a sample</span></div>
+
+      <div class="samples">
+        <button class="sample-btn" data-sample="datacenter"><b>Datacenter Clean</b><span>MTU 1500 &middot; RTT 5ms &middot; no middlebox</span></button>
+        <button class="sample-btn" data-sample="satellite"><b>Satellite Constrained</b><span>MTU 1280 &middot; RTT 600ms &middot; 2% loss</span></button>
+        <button class="sample-btn" data-sample="legacy_no_fb"><b>Legacy Middlebox: No Fallback</b><span>blocks key-share &middot; fallback off</span></button>
+        <button class="sample-btn" data-sample="legacy_fb"><b>Legacy Middlebox: With Fallback</b><span>blocks key-share &middot; fallback on</span></button>
+      </div>
+
+      <div class="editor-wrap" id="editorWrap">
+        <textarea id="editor" spellcheck="false" placeholder='{ "manifest_type": "configuration_hello", ... }'></textarea>
+      </div>
+      <div class="editor-msg" id="editorMsg"></div>
+
+      <button class="run-btn" id="runBtn"><span class="spin"></span><span class="label">Run AI Recommendation</span></button>
+    </section>
+
+    <!-- Right: AI recommendation result -->
+    <section class="card reveal" style="animation-delay:.06s">
+      <div class="card-h"><span class="idx">02</span><h2>AI Recommendation Result</h2><span class="hint" id="resultHint"></span></div>
+      <div id="resultBody">
+        <div class="result-empty">
+          <div class="ring-ghost"></div>
+          <h3>No recommendation yet</h3>
+          <p>Load a sample or edit the manifest, then run the AI recommendation to see the decision.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4 + 5 · Factors | Risks -->
+  <div class="grid-2">
+    <section class="card reveal">
+      <div class="card-h"><span class="idx">03</span><h2>Top Decision Factors</h2></div>
+      <div id="factorsBody"><div class="muted" style="font-size:13px;color:var(--muted)">Run a recommendation to reveal the model's top signals.</div></div>
+    </section>
+
+    <section class="card reveal" style="animation-delay:.06s">
+      <div class="card-h"><span class="idx">04</span><h2>Active Path Risks</h2></div>
+      <div id="risksBody"><div class="muted" style="font-size:13px;color:var(--muted)">Path-specific risks appear here after a recommendation.</div></div>
+    </section>
+  </div>
+
+  <!-- 6 · Chat -->
+  <section class="card reveal chat-card">
+    <div class="card-h"><span class="idx">05</span><h2>Ask the AI about this decision</h2></div>
+    <p class="chat-note">Chat explains the model decision; it does not override the recommendation.</p>
+
+    <div class="suggests" id="suggests">
+      <button class="suggest" dir="rtl" data-q="&#1604;&#1610;&#1588; &#1605;&#1575; &#1575;&#1582;&#1578;&#1575;&#1585; CFG-D&#1567;">&#1604;&#1610;&#1588; &#1605;&#1575; &#1575;&#1582;&#1578;&#1575;&#1585; CFG-D&#1567;</button>
+      <button class="suggest" data-q="What if fallback is disabled?">What if fallback is disabled?</button>
+      <button class="suggest" data-q="Why did the model choose CFG-A?">Why did the model choose CFG-A?</button>
+      <button class="suggest" data-q="What are the deployment risks?">What are the deployment risks?</button>
+      <button class="suggest" data-q="Is this production-ready?">Is this production-ready?</button>
+    </div>
+
+    <div class="chat-log" id="chatLog">
+      <div class="chat-empty" id="chatEmpty">Run an AI recommendation first, then ask a question about it.</div>
+    </div>
+
+    <div class="chat-input">
+      <input id="chatInput" type="text" placeholder="Ask about the decision, risks, or a what-if config&hellip;" autocomplete="off">
+      <button class="send" id="chatSend">Send</button>
+    </div>
+    <div class="chat-guard"><span class="lab">INTEGRITY</span> The chat never changes the model prediction. Other configs are answered as what-if scenarios.</div>
+  </section>
+
+</div>
+
+<script src="/ai.js"></script>
+</body>
+</html>

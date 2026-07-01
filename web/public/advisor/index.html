@@ -5,8 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StarShield - مستشار قرار PQ-TLS</title>
 <link rel="stylesheet" href="/advisor/style.css">
+<style>
+  /* Back-to-roadmap pill — fixed so no page layout/stacking context can hide it.
+     Matches the /ai page back button + StarShield paper identity. */
+  .back-to-map{
+    position:fixed;top:24px;right:24px;z-index:9999;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 18px;border-radius:999px;
+    border:1px solid var(--line-strong);
+    background:var(--paper-strong);
+    color:var(--stratosphere);
+    font-family:"IBM Plex Sans Arabic","Tajawal","Segoe UI",Tahoma,sans-serif;
+    font-weight:600;font-size:13.5px;line-height:1;text-decoration:none;
+    box-shadow:var(--shadow-lift);
+    transition:border-color .18s var(--ease-out),background .18s var(--ease-out),transform .18s var(--ease-out);
+  }
+  .back-to-map:hover{border-color:var(--stratosphere);background:var(--paper-warm);transform:translateY(-1px)}
+  .back-to-map:focus-visible{outline:2px solid var(--stratosphere);outline-offset:2px}
+  .back-to-map svg{transition:transform .18s var(--ease-out)}
+  .back-to-map:hover svg{transform:translateX(2px)}
+  @media (max-width:520px){ .back-to-map{top:14px;right:14px;padding:8px 14px;font-size:12.5px} }
+</style>
 </head>
 <body>
+<a class="back-to-map" href="/">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  <span>العودة إلى خريطة المشروع</span>
+</a>
 <div class="science-bg" aria-hidden="true"></div>
 
 <header class="hero">

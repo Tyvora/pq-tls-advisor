@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RFC 9197 – IOAM Data Fields</title>
+<style>
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 13pt;
+    line-height: 1.6;
+    color: #000;
+    background: #fff;
+    max-width: 72em;
+    margin: 0 auto;
+    padding: 2em 4em;
+  }
+
+  /* ── RFC classic text header ── */
+  .rfc-header {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10.5pt;
+    white-space: pre;
+    margin-bottom: 2em;
+    line-height: 1.4;
+  }
+
+  /* ── IETF logo row ── */
+  .ietf-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.2em;
+    border-bottom: 2px solid #000;
+    padding-bottom: 0.8em;
+  }
+
+  .ietf-logo-row img {
+    height: 48px;
+    width: auto;
+  }
+
+  .ietf-logo-text {
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.3;
+  }
+
+  .ietf-logo-text strong {
+    display: block;
+    font-size: 14pt;
+    color: #000;
+  }
+
+  /* ── Document title ── */
+  h1 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 0.5em 0 0.2em 0;
+    line-height: 1.3;
+  }
+
+  .doc-subtitle {
+    text-align: center;
+    font-size: 11pt;
+    color: #333;
+    margin-bottom: 1.5em;
+    font-family: Arial, sans-serif;
+  }
+
+  hr { border: none; border-top: 1px solid #000; margin: 1em 0; }
+  hr.thick { border-top: 2px solid #000; }
+
+  /* ── Section heading ── */
+  h2 {
+    font-family: Arial, sans-serif;
+    font-size: 12pt;
+    font-weight: bold;
+    margin: 1.4em 0 0.4em 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  p { margin: 0 0 0.8em 0; text-align: justify; }
+
+  /* ── Status / meta table ── */
+  table.meta {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+    font-size: 10.5pt;
+    margin-bottom: 1.2em;
+  }
+
+  table.meta td {
+    padding: 4px 8px;
+    vertical-align: top;
+  }
+
+  table.meta td:first-child {
+    font-weight: bold;
+    width: 30%;
+    white-space: nowrap;
+  }
+
+  /* ── Highlight span ── */
+  mark {
+    background: #ffffaa;
+    padding: 0 2px;
+  }
+
+  /* ── Note box ── */
+  .note {
+    border: 1px solid #000;
+    padding: 0.8em 1em;
+    margin-top: 1.5em;
+    font-family: Arial, sans-serif;
+    font-size: 10.5pt;
+  }
+
+  .note strong { display: block; margin-bottom: 0.4em; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 2em;
+    border-top: 1px solid #000;
+    padding-top: 0.6em;
+    font-family: "Courier New", monospace;
+    font-size: 9pt;
+    color: #333;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media print {
+    body { padding: 1em 3em; font-size: 12pt; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- IETF LOGO -->
+<div class="ietf-logo-row">
+  <img src="https://static.ietf.org/logos/ietf-logo.svg"
+       onerror="this.src='https://www.ietf.org/media/images/ietf-logo.original.png'"
+       alt="IETF">
+  <div class="ietf-logo-text">
+    <strong>IETF</strong>
+    Internet Engineering Task Force
+  </div>
+</div>
+
+<!-- RFC CLASSIC HEADER -->
+<div class="rfc-header">Internet Engineering Task Force (IETF)              F. Brockners, Ed.
+Request for Comments: 9197                                   Cisco Systems
+Category: Standards Track                               S. Bhandari, Ed.
+ISSN: 2070-1721                                          Thoughtspot Inc.
+                                                          T. Mizrahi, Ed.
+                                                 Huawei Network. Israel
+                                                                May 2022</div>
+
+<hr class="thick">
+
+<h1>Data Fields for In Situ Operations,<br>Administration, and Maintenance (IOAM)</h1>
+<div class="doc-subtitle">RFC 9197 &nbsp;·&nbsp; Standards Track &nbsp;·&nbsp; May 2022</div>
+
+<hr>
+
+<!-- STATUS -->
+<h2>Status of This Memo</h2>
+<p>
+  This is an Internet Standards Track document. This document is a product of
+  the Internet Engineering Task Force (IETF). It represents the consensus of the
+  IETF community and has received public review and has been approved for
+  publication by the Internet Engineering Steering Group (IESG).
+</p>
+
+<!-- META TABLE -->
+<table class="meta">
+  <tr><td>Document:</td><td>RFC 9197</td></tr>
+  <tr><td>Category:</td><td>Standards Track</td></tr>
+  <tr><td>Published:</td><td>May 2022</td></tr>
+  <tr><td>ISSN:</td><td>2070-1721</td></tr>
+  <tr><td>DOI:</td><td>10.17487/RFC9197</td></tr>
+  <tr><td>Available at:</td><td>https://www.rfc-editor.org/rfc/rfc9197</td></tr>
+</table>
+
+<hr>
+
+<!-- ABSTRACT -->
+<h2>Abstract</h2>
+<p>
+  In situ Operations, Administration, and Maintenance (IOAM) collects
+  operational and telemetry information
+  <mark>in the packet while the packet traverses a path between two points in the network.</mark>
+  IOAM is used to complement mechanisms, such as Ping or Traceroute, that
+  are used in overlapping, yet different, use cases. The term "in situ" refers
+  to the fact that the IOAM data fields are added to the data packets rather
+  than being sent within packets specifically dedicated to OAM.
+</p>
+<p>
+  IOAM data fields can be encapsulated into a variety of protocols such as
+  NSH, Segment Routing, Geneve, or IPv6. IOAM supports several types of
+  trace data, including hop-by-hop node data, timestamps, queue occupancy,
+  and interface identifiers.
+</p>
+<p>
+  This document defines IOAM data fields and associated data types for IOAM.
+  An IOAM encapsulating node incorporates one or more IOAM option types
+  into packets. IOAM transit nodes update the IOAM option types, and IOAM
+  decapsulating nodes remove the IOAM option types.
+</p>
+
+<hr>
+
+<!-- SCOPE NOTE -->
+<h2>Scope and Limitations (Section 1)</h2>
+<p>
+  IOAM is intended to be used within a <strong>limited domain</strong> — a single
+  administrative domain under a common operational authority. The RFC explicitly
+  states that IOAM data <em>"MUST NOT be leaked outside of the IOAM-Domain."</em>
+  Deployment on the open internet or across administrative boundaries is
+  outside the scope of this specification.
+</p>
+<p>
+  This document does not specify: encapsulation formats, security mechanisms
+  for IOAM data integrity, application-layer use of collected data,
+  or automated decision-making based on path telemetry.
+</p>
+
+<!-- NOTE BOX -->
+<div class="note">
+  <strong>Relevance to StarShield — Configuration Hello / Path Configuration Manifest</strong>
+  RFC 9197 establishes that hop-by-hop metadata accumulation within a network path
+  is technically standardizable and implementable. StarShield's <em>Configuration Hello</em>
+  extends this principle to a specific unsolved problem: pre-connection TLS configuration
+  selection for post-quantum deployment. Where RFC 9197 addresses monitoring,
+  StarShield addresses decision — a layer the RFC explicitly defers to companion work.
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Brockners, et al. &nbsp; Standards Track &nbsp; [Page 1 of 52]</span>
+  <span>RFC 9197 &nbsp; IOAM Data Fields &nbsp; May 2022</span>
+</div>
+
+</body>
+</html>

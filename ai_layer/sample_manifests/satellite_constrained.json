@@ -1,0 +1,30 @@
+{
+  "manifest_version": "1.0",
+  "manifest_type": "configuration_hello",
+  "description": "Satellite link: high RTT, low MTU, packet loss, size-limited middlebox",
+  "client": {
+    "supports_tls13": true,
+    "supports_pq": true,
+    "supports_hybrid": true,
+    "supports_cert_compression": true,
+    "supports_session_resumption": true
+  },
+  "path": {
+    "mtu": 1280,
+    "rtt_ms": 600,
+    "packet_loss_pct": 2.0,
+    "connection_state": "full"
+  },
+  "deployment": {
+    "environment": "production",
+    "fallback_enabled": true
+  },
+  "middleboxes": [
+    {
+      "present": true,
+      "blocks_unknown_keyshare": false,
+      "clienthello_size_limit": true,
+      "legacy_tls12_behavior": false
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "train_label": "label_config",
+  "n_scenarios": 5000,
+  "n_features": 35,
+  "n_classes": 2,
+  "classes": [
+    "CFG-A",
+    "CFG-C"
+  ],
+  "agreement_pct": 100.0,
+  "label_distribution": {
+    "CFG-C": 3883,
+    "CFG-A": 1117
+  },
+  "top_features": [
+    {
+      "name": "hybrid_available",
+      "importance": 0.2808
+    },
+    {
+      "name": "risk_c11_pq_only_no_hedge",
+      "importance": 0.2535
+    },
+    {
+      "name": "pq_only_available",
+      "importance": 0.2164
+    },
+    {
+      "name": "fallback_available",
+      "importance": 0.0832
+    },
+    {
+      "name": "risk_c2_unknown_keyshare_middlebox",
+      "importance": 0.0786
+    },
+    {
+      "name": "middlebox_hard_block",
+      "importance": 0.076
+    },
+    {
+      "name": "middlebox_present",
+      "importance": 0.0086
+    },
+    {
+      "name": "middlebox_legacy_tls12",
+      "importance": 0.0005
+    },
+    {
+      "name": "risk_c13_clienthello_size_limit",
+      "importance": 0.0004
+    },
+    {
+      "name": "rtt_ms",
+      "importance": 0.0004
+    }
+  ],
+  "model_params": {
+    "n_estimators": 300,
+    "random_state": 42,
+    "class_weight": "balanced",
+    "min_samples_leaf": 2
+  },
+  "warning": "This measures agreement with the StarShield rule-based decision engine, not real-world deployment accuracy.",
+  "label_scope_note": "Current model label space is limited to the labels produced by the StarShield teacher engine under generated Balanced-policy scenarios. Labels CFG-B, CFG-D, CFG-E, CFG-F did not appear in the generated scenario set and are not predictable by this model. Expanding label coverage requires either targeted scenario generation or a policy-diverse dataset."
+}

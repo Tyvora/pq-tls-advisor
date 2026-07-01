@@ -1,0 +1,30 @@
+{
+  "manifest_version": "1.0",
+  "manifest_type": "configuration_hello",
+  "description": "Legacy middlebox blocks unknown key shares, no classical fallback configured",
+  "client": {
+    "supports_tls13": true,
+    "supports_pq": true,
+    "supports_hybrid": true,
+    "supports_cert_compression": false,
+    "supports_session_resumption": true
+  },
+  "path": {
+    "mtu": 1500,
+    "rtt_ms": 30,
+    "packet_loss_pct": 0.0,
+    "connection_state": "full"
+  },
+  "deployment": {
+    "environment": "production",
+    "fallback_enabled": false
+  },
+  "middleboxes": [
+    {
+      "present": true,
+      "blocks_unknown_keyshare": true,
+      "clienthello_size_limit": false,
+      "legacy_tls12_behavior": false
+    }
+  ]
+}

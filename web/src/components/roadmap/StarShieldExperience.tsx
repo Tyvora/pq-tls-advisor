@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
+  BrainCircuit,
   Compass,
   Database,
   FileText,
@@ -18,7 +19,7 @@ import { NODES, type ConstellationNode, type NodeId } from "@/data/starshield";
 import { getNode } from "@/utils/starshield";
 import { PANELS } from "./panels";
 
-type RoadmapId = NodeId | "next";
+type RoadmapId = NodeId | "next" | "ai";
 type LabelSide = "right" | "top";
 
 interface RoadmapStage {
@@ -58,8 +59,20 @@ const NEXT_STAGE: RoadmapStage = {
   route: "/advisor",
 };
 
+const AI_STAGE: RoadmapStage = {
+  id: "ai",
+  index: 8,
+  titleAr: "طبقة الذكاء الاصطناعي",
+  titleEn: "AI Decision Layer",
+  x: 89,
+  y: 15,
+  labelSide: "top",
+  Icon: BrainCircuit,
+  route: "/ai",
+};
+
 const ROADMAP_PATH =
-  "M 10 32 C 1 36, 5 49, 13 50 C 21 51, 25 57, 32 63 C 38 68, 36 82, 47 84 C 56 86, 62 78, 64 72 C 70 59, 66 52, 70 50 C 73 38, 76 32, 82 31";
+  "M 10 32 C 1 36, 5 49, 13 50 C 21 51, 25 57, 32 63 C 38 68, 36 82, 47 84 C 56 86, 62 78, 64 72 C 70 59, 66 52, 70 50 C 73 38, 76 32, 82 31 C 88 30, 90 22, 89 15";
 const ADVISOR_URL = "http://127.0.0.1:8000/";
 
 export default function StarShieldExperience() {
@@ -77,7 +90,7 @@ export default function StarShieldExperience() {
       ...ROADMAP_LAYOUT[node.id],
     }));
 
-    return [...currentStages, NEXT_STAGE];
+    return [...currentStages, NEXT_STAGE, AI_STAGE];
   }, []);
 
   const activeStage = active
@@ -127,7 +140,8 @@ export default function StarShieldExperience() {
                 router.push(stage.route);
                 return;
               }
-              setActive(stage.id);
+              // Route stages ("next"/"ai") returned above; the rest are real NodeIds.
+              setActive(stage.id as NodeId);
             }}
           />
         ))}

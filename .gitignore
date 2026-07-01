@@ -18,3 +18,11 @@ database/tmp*.sqlite-journal
 # Claude Code / tooling
 .agents/
 skills-lock.json
+
+# Local backup snapshots (redundant with git tag stable-2026-06-30 / git history)
+*.before_ai_web_integration
+*.phase2_stable
+*.phase3_backup
+app/static_phase3_backup/
+web_phase3_ai_integration_backup/
+ai_layer/artifacts_phase2_stable/
